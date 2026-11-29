@@ -6,7 +6,7 @@ An end-to-end telemetry ingestion pipeline, vectorized coupled 6-car **2,000,000
 
 ## Dashboard Preview
 
-### 1. Minimalistic F1 Pit Wall & Real Lusail GPS Simulation
+### 1. F1 Pit Wall & Real Lusail GPS Simulation
 ![F1 Pit Wall Dashboard](<src/img/Screenshot 2026-11-29 193231.png>)
 
 ### 2. Live Lusail Circuit Map & Corner Overtake Battle Inspector
