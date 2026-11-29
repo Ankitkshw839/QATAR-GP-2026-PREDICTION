@@ -4,6 +4,22 @@ An end-to-end telemetry ingestion pipeline, vectorized coupled 6-car **2,000,000
 
 ---
 
+## Dashboard Preview
+
+### 1. Minimalistic F1 Pit Wall & Real Lusail GPS Simulation
+![F1 Pit Wall Dashboard](<src/img/Screenshot 2026-11-29 193231.png>)
+
+### 2. Live Lusail Circuit Map & Corner Overtake Battle Inspector
+![Live Lusail Simulation](<src/img/Screenshot 2026-11-29 193242.png>)
+
+### 3. Speed Traps, Mini-Sectors & Finish Position Probability Matrix
+![Telemetry & Probability Matrix](<src/img/Screenshot 2026-11-29 193257.png>)
+
+### 4. Monte Carlo Win Probabilities Summary
+![Win Probabilities](<src/img/Screenshot 2026-11-29 193029.png>)
+
+---
+
 ## Predicted Winner & Top-6 Monte Carlo Results (2,000,000 Simulations)
 
 - **Predicted Winner:** **Kimi Antonelli (`ANT`, Mercedes)** — **46.35%** Win Probability (±0.035% SE)
