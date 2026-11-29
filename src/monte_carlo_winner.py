@@ -22,6 +22,12 @@ COMPOUND_DEG = {
     "SOFT": (0.145, 0.0085, 10.0),
 }
 COMP_TO_ID = {"HARD": 0, "MEDIUM": 1, "SOFT": 2}
+OVERTAKE_ZONES = [
+    {"id": "T1", "name": "Turn 1 (Main Straight + DRS)", "entry_kmh": 327, "apex_kmh": 165, "s": 0.145, "drs": True},
+    {"id": "T6", "name": "Turn 6 (Slow Left Hairpin)", "entry_kmh": 234, "apex_kmh": 97, "s": 0.406, "drs": False},
+    {"id": "T10", "name": "Turn 10 (Infield Left Hairpin)", "entry_kmh": 252, "apex_kmh": 147, "s": 0.582, "drs": False},
+    {"id": "T16", "name": "Turn 16 (Final Exit Switchback)", "entry_kmh": 280, "apex_kmh": 162, "s": 0.916, "drs": True},
+]
 
 
 @dataclass
@@ -39,6 +45,11 @@ class DriverModel:
     pace_std_s: float
     tyre_mgmt_factor: float
     speed_bonus_s: float
+    st_speed_kmh: int
+    i1_speed_kmh: int
+    i2_speed_kmh: int
+    peak_speed_kmh: int
+    corner_apex_kmh: dict[str, int]
     dnf_prob: float
     strategy_options: list[tuple[tuple[str, str, str], tuple[int, int]]]
 
@@ -67,8 +78,13 @@ def build_driver_models(summary: dict[str, Any]) -> list[DriverModel]:
         slope = float(d["practice"]["fp2_long_run_deg_slope_s_per_lap"])
         tyre_mgmt = float(np.clip(0.93 + 0.50 * max(slope, 0.0), 0.90, 1.12))
 
-        vmax = float(d["quali"]["max_speed_kmh"])
+        vmax = float(d["quali"].get("st_speed_kmh", d["quali"]["max_speed_kmh"]))
         speed_bonus = float(np.clip((vmax - 321.0) * 0.03, -0.10, 0.12))
+        st_spd = int(d["quali"].get("st_speed_kmh", vmax))
+        i1_spd = int(d["quali"].get("i1_speed_kmh", 234))
+        i2_spd = int(d["quali"].get("i2_speed_kmh", 315))
+        peak_spd = int(d["quali"].get("peak_speed_kmh", 327))
+        c_apex = dict(d["quali"].get("corner_apex_kmh", {"T1": 165, "T6": 97, "T7": 146, "T10": 147, "T12": 317, "T16": 162}))
 
         emp_dnf = float(d["season_2026"].get("dnf_rate", 0.05))
         dnf_prob = float(np.clip(0.30 * emp_dnf + 0.70 * 0.045, 0.030, 0.070))
@@ -102,11 +118,50 @@ def build_driver_models(summary: dict[str, Any]) -> list[DriverModel]:
                 pace_std_s=pace_std,
                 tyre_mgmt_factor=round(tyre_mgmt, 3),
                 speed_bonus_s=round(speed_bonus, 3),
+                st_speed_kmh=st_spd,
+                i1_speed_kmh=i1_spd,
+                i2_speed_kmh=i2_spd,
+                peak_speed_kmh=peak_spd,
+                corner_apex_kmh=c_apex,
                 dnf_prob=round(dnf_prob, 4),
                 strategy_options=strat_opts,
             )
         )
     return sorted(models, key=lambda m: m.grid_pos)
+
+
+def _build_corner_overtake_margins(models: list[DriverModel]) -> np.ndarray:
+    """Return pairwise required margin (s) matrix of shape (n_drv, n_drv, 4) across T1, T6, T10, T16."""
+    n = len(models)
+    # Lower required margin = easier overtake at that corner
+    # Base margins before DRS/tyre bonus calibrated to Lusail corner difficulty:
+    # T1 (0.42s, easiest braking + DRS straight), T6 (0.58s hairpin), T10 (0.68s tight dive), T16 (0.60s exit switchback)
+    base_zone = [0.42, 0.58, 0.68, 0.60]
+    mat = np.zeros((n, n, 4), dtype=np.float64)
+    for att in range(n):
+        ma = models[att]
+        for df in range(n):
+            md = models[df]
+            dst = ma.st_speed_kmh - md.st_speed_kmh
+            dpk = ma.peak_speed_kmh - md.peak_speed_kmh
+            di1 = ma.i1_speed_kmh - md.i1_speed_kmh
+            di2 = ma.i2_speed_kmh - md.i2_speed_kmh
+            dt1 = ma.corner_apex_kmh.get("T1", 165) - md.corner_apex_kmh.get("T1", 165)
+            dt6 = ma.corner_apex_kmh.get("T6", 97) - md.corner_apex_kmh.get("T6", 97)
+            dt10 = ma.corner_apex_kmh.get("T10", 147) - md.corner_apex_kmh.get("T10", 147)
+            dt16 = ma.corner_apex_kmh.get("T16", 162) - md.corner_apex_kmh.get("T16", 162)
+
+            # Edge reduces required passing margin
+            edge_t1 = 0.025 * dst + 0.012 * dpk - 0.010 * (md.corner_apex_kmh.get("T16", 162) - ma.corner_apex_kmh.get("T16", 162)) + 0.006 * dt1
+            edge_t6 = 0.022 * di1 + 0.015 * dt6
+            edge_t10 = 0.018 * di2 + 0.015 * dt10
+            edge_t16 = 0.020 * dt16 + 0.012 * dst
+
+            mat[att, df, 0] = np.clip(base_zone[0] - edge_t1, 0.14, 0.80)
+            mat[att, df, 1] = np.clip(base_zone[1] - edge_t6, 0.25, 0.92)
+            mat[att, df, 2] = np.clip(base_zone[2] - edge_t10, 0.35, 1.02)
+            mat[att, df, 3] = np.clip(base_zone[3] - edge_t16, 0.28, 0.94)
+    return mat
 
 
 def _precompute_deg_table(models: list[DriverModel], max_age: int = 35) -> np.ndarray:
@@ -139,12 +194,12 @@ def run_coupled_monte_carlo(
     max_stint = 27
 
     deg_table = _precompute_deg_table(models, max_age=35)
+    zone_margins = _build_corner_overtake_margins(models)  # (n_drv, n_drv, 4)
     comp_offset_arr = np.array([COMPOUND_OFFSET["HARD"], COMPOUND_OFFSET["MEDIUM"], COMPOUND_OFFSET["SOFT"]], dtype=np.float64)
 
     base_pace_arr = np.array([m.base_race_pace_s for m in models], dtype=np.float64)
     pace_std_arr = np.array([m.pace_std_s for m in models], dtype=np.float64)
     grid_init_arr = np.array([(m.grid_pos - 1) * 0.34 for m in models], dtype=np.float64)
-    margin_needed_arr = np.array([0.50 - m.speed_bonus_s for m in models], dtype=np.float64)
     dnf_prob_arr = np.array([m.dnf_prob for m in models], dtype=np.float64)
 
     # Teammate pairs (Mercedes: 0,1 | McLaren: 2,3 | Red Bull: 4,5)
@@ -170,6 +225,12 @@ def run_coupled_monte_carlo(
     clean_wins = np.zeros(n_drv, dtype=np.int64)
     sc_races = 0
     clean_races = 0
+    zone_attempts = np.zeros(4, dtype=np.int64)
+    zone_passes = np.zeros(4, dtype=np.int64)
+    drv_passes_made = np.zeros((n_drv, 4), dtype=np.int64)
+    drv_passes_lost = np.zeros((n_drv, 4), dtype=np.int64)
+    pair_attempts = np.zeros((n_drv, n_drv, 4), dtype=np.int64)
+    pair_passes = np.zeros((n_drv, n_drv, 4), dtype=np.int64)
 
     win_margins_sample: list[float] = []
     convergence_history = []
@@ -308,33 +369,59 @@ def run_coupled_monte_carlo(
                 np.where(is_vsc[:, None], base_lap * 1.24 + 0.5 * lap_noise, base_lap + lap_noise),
             )
 
-            # Coupled dirty air & overtaking on green-flag laps (sequential across track ranks 1..5)
+            # Coupled Lusail 4-corner dirty air & overtaking on green-flag laps (sequential across ranks 1..5)
             green = ~is_caution
             if np.any(green):
                 ord_pitted = np.take_along_axis(pitted, order, axis=1)
                 ord_alive = np.take_along_axis(alive, order, axis=1)
                 ord_cum = np.take_along_axis(cum_time, order, axis=1)
                 ord_lapt = np.take_along_axis(lap_t, order, axis=1)
-                ord_margin = margin_needed_arr[order]
+                ord_age = np.take_along_axis(tyre_age, order, axis=1)
+                u_zone_mat = rng.random(size=(B, n_drv))
 
                 # Track proposed times rank by rank (only 5 iterations!)
                 ord_prop = ord_cum + ord_lapt
                 for r in range(1, n_drv):
-                    # Check if car at rank r is green, alive, not pitting, car ahead not pitting, and gap < 1.35
-                    active_r = green & ord_alive[:, r] & (~ord_pitted[:, r]) & (~ord_pitted[:, r - 1]) & (gap_ahead_ord[:, r] < 1.35)
+                    gap_r = gap_ahead_ord[:, r]
+                    active_r = green & ord_alive[:, r] & (~ord_pitted[:, r]) & (~ord_pitted[:, r - 1]) & (gap_r < 1.35)
                     if not np.any(active_r):
                         continue
-                    # Dirty air penalty +0.28s
-                    prop_dirty = ord_prop[:, r] + 0.28
-                    ahead_t = ord_prop[:, r - 1]
-                    overtake_ok = prop_dirty < (ahead_t - ord_margin[:, r])
-                    # If overtake succeeds: +0.25s battle cost; else held up at ahead_t + 0.36s
-                    new_prop_r = np.where(
-                        overtake_ok,
-                        prop_dirty + 0.25,
-                        np.maximum(prop_dirty, ahead_t + 0.36),
-                    )
-                    ord_prop[:, r] = np.where(active_r, new_prop_r, ord_prop[:, r])
+
+                    att_idx = order[active_r, r]
+                    def_idx = order[active_r, r - 1]
+                    in_drs = gap_r[active_r] < 1.00
+                    uz = u_zone_mat[active_r, r]
+                    # Zone selection shifted toward T1/T16 when DRS is active (<1.0s)
+                    # DRS:     T1 0.60, T6 0.16, T10 0.08, T16 0.16
+                    # Non-DRS: T1 0.38, T6 0.30, T10 0.16, T16 0.16
+                    t1_c = np.where(in_drs, 0.60, 0.38)
+                    t6_c = np.where(in_drs, 0.76, 0.68)
+                    t10_c = np.where(in_drs, 0.84, 0.84)
+                    z_sel = np.where(uz < t1_c, 0, np.where(uz < t6_c, 1, np.where(uz < t10_c, 2, 3)))
+
+                    req_margin = zone_margins[att_idx, def_idx, z_sel]
+                    drs_swing = np.where(in_drs & ((z_sel == 0) | (z_sel == 3)), 0.12, 0.0)
+                    age_diff = np.clip(ord_age[active_r, r - 1] - ord_age[active_r, r], -8, 12)
+                    tyre_swing = 0.012 * age_diff
+                    eff_margin = np.maximum(0.08, req_margin - drs_swing - tyre_swing)
+
+                    prop_dirty_a = ord_prop[active_r, r] + 0.28
+                    ahead_t_a = ord_prop[active_r, r - 1]
+                    ok_a = prop_dirty_a < (ahead_t_a - eff_margin)
+                    new_prop_a = np.where(ok_a, prop_dirty_a + 0.25, np.maximum(prop_dirty_a, ahead_t_a + 0.36))
+                    ord_prop[active_r, r] = new_prop_a
+
+                    # Vectorized corner overtake counters via C bincount
+                    zone_attempts += np.bincount(z_sel, minlength=4)
+                    if np.any(ok_a):
+                        z_ok = z_sel[ok_a]
+                        att_ok = att_idx[ok_a]
+                        def_ok = def_idx[ok_a]
+                        zone_passes += np.bincount(z_ok, minlength=4)
+                        drv_passes_made += np.bincount(att_ok * 4 + z_ok, minlength=n_drv * 4).reshape(n_drv, 4)
+                        drv_passes_lost += np.bincount(def_ok * 4 + z_ok, minlength=n_drv * 4).reshape(n_drv, 4)
+                        pair_passes += np.bincount((att_ok * n_drv + def_ok) * 4 + z_ok, minlength=n_drv * n_drv * 4).reshape(n_drv, n_drv, 4)
+                    pair_attempts += np.bincount((att_idx * n_drv + def_idx) * 4 + z_sel, minlength=n_drv * n_drv * 4).reshape(n_drv, n_drv, 4)
 
                 # Map updated green lap_t back
                 updated_lapt_ord = ord_prop - ord_cum
@@ -414,6 +501,50 @@ def run_coupled_monte_carlo(
 
     elapsed_s = time.perf_counter() - t0
 
+    tot_att = int(zone_attempts.sum())
+    tot_pass = int(zone_passes.sum())
+    zones_summary = []
+    for z_idx, z_meta in enumerate(OVERTAKE_ZONES):
+        att_z = int(zone_attempts[z_idx])
+        pas_z = int(zone_passes[z_idx])
+        zones_summary.append({
+            "id": z_meta["id"],
+            "name": z_meta["name"],
+            "entry_kmh": z_meta["entry_kmh"],
+            "apex_kmh": z_meta["apex_kmh"],
+            "s": z_meta["s"],
+            "drs": z_meta["drs"],
+            "attempts_per_race": round(att_z / n_sims, 3),
+            "passes_per_race": round(pas_z / n_sims, 3),
+            "success_rate_pct": round(100.0 * pas_z / max(att_z, 1), 1),
+            "share_of_passes_pct": round(100.0 * pas_z / max(tot_pass, 1), 1),
+        })
+
+    # Analytical + MC pairwise corner overtake probabilities (attacker -> defender per corner)
+    # Using exact MC pass rate per pair-zone where sample >= 50 battles, backed by calibrated margin threshold
+    pair_zone_prob = {}
+    for a, ma in enumerate(models):
+        pair_zone_prob[ma.code] = {}
+        for d, md in enumerate(models):
+            if a == d:
+                pair_zone_prob[ma.code][md.code] = None
+                continue
+            z_probs = {}
+            for z_idx, z_meta in enumerate(OVERTAKE_ZONES):
+                cnt = int(pair_attempts[a, d, z_idx])
+                if cnt >= 50:
+                    prob = 100.0 * int(pair_passes[a, d, z_idx]) / cnt
+                else:
+                    # Baseline expectation inside <1.0s DRS/attack window using calibrated pace + corner margin
+                    pace_swing = (md.base_race_pace_s - ma.base_race_pace_s) + (0.12 if z_meta["drs"] else 0.0)
+                    req = float(zone_margins[a, d, z_idx])
+                    prob = float(np.clip(50.0 + (pace_swing - req + 0.15) * 45.0, 5.0, 88.0))
+                z_probs[z_meta["id"]] = round(prob, 1)
+            tot_pair_att = int(pair_attempts[a, d, :].sum())
+            tot_pair_pas = int(pair_passes[a, d, :].sum())
+            z_probs["ALL"] = round(100.0 * tot_pair_pas / max(tot_pair_att, 1), 1)
+            pair_zone_prob[ma.code][md.code] = z_probs
+
     predictions = []
     for i, m in enumerate(models):
         win_p = 100.0 * int(wins[i]) / n_sims
@@ -435,6 +566,13 @@ def run_coupled_monte_carlo(
             "fp3_s": m.fp3_s,
             "fp2_lr_s": m.fp2_lr_s,
             "base_race_pace_s": round(m.base_race_pace_s, 3),
+            "st_speed_kmh": m.st_speed_kmh,
+            "i1_speed_kmh": m.i1_speed_kmh,
+            "i2_speed_kmh": m.i2_speed_kmh,
+            "peak_speed_kmh": m.peak_speed_kmh,
+            "passes_made_per_race": round(float(drv_passes_made[i].sum()) / n_sims, 2),
+            "passes_lost_per_race": round(float(drv_passes_lost[i].sum()) / n_sims, 2),
+            "passes_made_by_zone": {OVERTAKE_ZONES[z]["id"]: round(float(drv_passes_made[i, z]) / n_sims, 3) for z in range(4)},
             "win_prob_pct": round(win_p, 2),
             "win_prob_se_pct": round(float(se_pct), 3),
             "podium_prob_pct": round(pod_p, 2),
@@ -465,6 +603,15 @@ def run_coupled_monte_carlo(
         },
         "predicted_winner": predictions_sorted[0]["code"],
         "predictions": predictions_sorted,
+        "overtake_analytics": {
+            "battles_per_race": round(tot_att / n_sims, 2),
+            "passes_per_race": round(tot_pass / n_sims, 2),
+            "overall_success_rate_pct": round(100.0 * tot_pass / max(tot_att, 1), 1),
+            "zones": zones_summary,
+            "zone_margins": np.round(zone_margins, 3).tolist(),
+            "driver_order": [m.code for m in models],
+            "pairwise_pass_prob_pct": pair_zone_prob,
+        },
         "convergence": convergence_history,
     }
 
@@ -473,6 +620,7 @@ def save_outputs(summary: dict[str, Any], sim_out: dict[str, Any]) -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     combined = {
         "event": summary["event"],
+        "circuit": summary.get("circuit"),
         "weather_by_session": summary["weather_by_session"],
         "telemetry": summary["top6_drivers"],
         "simulation": sim_out,
@@ -498,6 +646,19 @@ def save_outputs(summary: dict[str, Any], sim_out: dict[str, Any]) -> None:
     for rank, p in enumerate(sim_out["predictions"], start=1):
         lines.append(
             f"| {rank} | {p['code']} | {p['team']} | P{p['grid_pos']} | {p['quali_s']:.3f}s | {p['fp3_s']:.3f}s | {p['fp2_lr_s']:.3f}s | **{p['win_prob_pct']:.2f}%** | {p['podium_prob_pct']:.1f}% | {p['expected_finish_pos']:.2f} | {p['win_prob_sc_race_pct']:.1f}% | {p['win_prob_clean_race_pct']:.1f}% |"
+        )
+    lines.extend([
+        "",
+        "## Lusail Corner Overtake & Speed Trap Simulation",
+        "",
+        f"- **Simulated Battles/Race (Gap < 1.35s):** {sim_out['overtake_analytics']['battles_per_race']:.2f} | **Completed Passes/Race:** {sim_out['overtake_analytics']['passes_per_race']:.2f} ({sim_out['overtake_analytics']['overall_success_rate_pct']:.1f}% per follow lap)",
+        "",
+        "| Corner Zone | Entry | Apex | DRS | Attempts/Race | Passes/Race | Lap Success % | Share of Passes |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ])
+    for z in sim_out["overtake_analytics"]["zones"]:
+        lines.append(
+            f"| {z['id']} — {z['name']} | {z['entry_kmh']} km/h | {z['apex_kmh']} km/h | {'YES' if z['drs'] else 'NO'} | {z['attempts_per_race']:.2f} | {z['passes_per_race']:.3f} | {z['success_rate_pct']:.1f}% | **{z['share_of_passes_pct']:.1f}%** |"
         )
     (RESULTS_DIR / "prediction_report.md").write_text("\n".join(lines), encoding="utf-8")
 

@@ -1,4 +1,4 @@
-"""End-to-end pipeline: collect Qatar GP telemetry, run 20,000 Monte Carlo races, and export JS data bundle."""
+"""End-to-end pipeline: collect Qatar GP telemetry, run 2,000,000 Monte Carlo races, and export JS data bundle."""
 from __future__ import annotations
 
 import json
