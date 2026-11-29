@@ -9,17 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #06080d;
-      --bg-1: #0d111a;
-      --card: rgba(18, 23, 34, 0.84);
+      --bg-0: #05070c;
+      --bg-1: #0c1019;
+      --card: rgba(16, 21, 32, 0.82);
       --card-border: rgba(255, 255, 255, 0.09);
       --text-main: #f5f7fa;
       --text-muted: #98a2b3;
       --accent: #00d7b6;
       --accent-blue: #38bdf8;
-      --accent-red: #ff3b30;
-      --accent-amber: #ffd426;
-      --accent-green: #30d158;
+      --f1-purple: #bf5af2;
+      --f1-green: #30d158;
+      --f1-yellow: #ffd60a;
+      --f1-red: #ff3b30;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -28,18 +29,33 @@
     body {
       font-family: var(--sans);
       background:
-        radial-gradient(circle at 15% 0%, rgba(0, 215, 182, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 85% 10%, rgba(244, 118, 0, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 12% 0%, rgba(0, 215, 182, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(191, 90, 242, 0.11) 0%, transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(244, 118, 0, 0.08) 0%, transparent 45%),
         var(--bg-0);
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .container {
-      max-width: 1380px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 24px 20px 64px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.35); }
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
     }
 
     /* Top Header */
@@ -49,9 +65,10 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--card-border);
+      animation: fadeSlideUp 0.4s ease-out;
     }
     .brand {
       display: flex;
@@ -64,13 +81,14 @@
       font-weight: 800;
       font-size: 12px;
       letter-spacing: 0.08em;
-      padding: 5px 10px;
-      border-radius: 7px;
+      padding: 6px 11px;
+      border-radius: 8px;
       text-transform: uppercase;
+      box-shadow: 0 0 18px rgba(225, 6, 0, 0.4);
     }
     .brand-title {
       font-size: 20px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
     .brand-sub {
@@ -81,44 +99,72 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
     .sp-badge {
       font-family: var(--mono);
       font-size: 11px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(48, 209, 88, 0.13);
+      background: rgba(48, 209, 88, 0.12);
       color: #30d158;
-      border: 1px solid rgba(48, 209, 88, 0.30);
+      border: 1px solid rgba(48, 209, 88, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .sp-badge.info {
       background: rgba(56, 189, 248, 0.12);
       color: #64d2ff;
       border-color: rgba(56, 189, 248, 0.30);
     }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00d7b6;
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
 
     /* Hero Section */
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.38fr 1fr;
       gap: 18px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+      animation: fadeSlideUp 0.5s ease-out;
     }
     @media (max-width: 980px) {
       .hero-grid { grid-template-columns: 1fr; }
     }
     .card {
       background: var(--card);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--card-border);
       border-radius: 16px;
       padding: 20px 22px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
     }
     .hero-winner {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, rgba(0, 215, 182, 0.13), rgba(18, 23, 34, 0.92) 55%);
-      border-color: rgba(0, 215, 182, 0.32);
+      background: linear-gradient(135deg, rgba(0, 215, 182, 0.15), rgba(16, 21, 32, 0.94) 55%);
+      border-color: rgba(0, 215, 182, 0.35);
+      box-shadow: 0 12px 40px rgba(0, 215, 182, 0.08);
+    }
+    .hero-winner::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+      animation: sheenSweep 6s infinite ease-in-out;
+      pointer-events: none;
     }
     .eyebrow {
       font-size: 11px;
@@ -127,6 +173,9 @@
       color: var(--accent);
       font-weight: 700;
       margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .winner-row {
       display: flex;
@@ -144,23 +193,22 @@
     .winner-meta {
       margin-top: 6px;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13px;
     }
-    .winner-prob-box {
-      text-align: right;
-    }
+    .winner-prob-box { text-align: right; }
     .winner-prob {
       font-family: var(--mono);
-      font-size: clamp(32px, 3.6vw, 46px);
+      font-size: clamp(32px, 3.8vw, 48px);
       font-weight: 700;
       color: #00d7b6;
       line-height: 1;
+      text-shadow: 0 0 24px rgba(0, 215, 182, 0.35);
     }
     .winner-prob-sub {
       font-family: var(--mono);
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 5px;
     }
     .kpi-strip {
       display: grid;
@@ -172,8 +220,8 @@
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
     }
     .kpi-mini {
-      background: rgba(8, 11, 18, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(7, 10, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 10px 12px;
     }
@@ -185,7 +233,7 @@
     }
     .kpi-mini-val {
       font-family: var(--mono);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       margin-top: 3px;
     }
@@ -212,7 +260,7 @@
     /* Controls / Segmented Tabs */
     .seg-group {
       display: inline-flex;
-      background: rgba(10, 14, 22, 0.85);
+      background: rgba(8, 12, 20, 0.9);
       border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 3px;
@@ -230,15 +278,15 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .seg-btn:hover { color: #fff; }
     .seg-btn.active {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
+      background: rgba(0, 215, 182, 0.18);
+      color: #00d7b6;
+      box-shadow: inset 0 0 0 1px rgba(0, 215, 182, 0.35);
     }
 
-    /* Top-6 Leaderboard Cards / Table */
-    .table-wrap {
-      overflow-x: auto;
-    }
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -255,7 +303,7 @@
       white-space: nowrap;
     }
     td {
-      padding: 12px 10px;
+      padding: 11px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       vertical-align: middle;
       white-space: nowrap;
@@ -264,8 +312,9 @@
       cursor: pointer;
       transition: background 0.15s ease;
     }
-    tr.drv-row:hover, tr.drv-row.selected {
-      background: rgba(255, 255, 255, 0.05);
+    tr.drv-row:hover { background: rgba(255, 255, 255, 0.04); }
+    tr.drv-row.selected {
+      background: rgba(0, 215, 182, 0.09);
     }
     .drv-tag {
       display: inline-flex;
@@ -291,7 +340,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 150px;
+      min-width: 155px;
     }
     .prob-bar-bg {
       flex: 1;
@@ -303,7 +352,7 @@
     .prob-bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.35s ease;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Tyre Pills */
@@ -328,6 +377,117 @@
     .t-M { background: #ffd426; color: #111; }
     .t-S { background: #ff3b30; color: #fff; }
 
+    /* F1 Official Sector Coloring */
+    .sec-cell {
+      display: inline-flex;
+      flex-direction: column;
+      padding: 5px 9px;
+      border-radius: 8px;
+      min-width: 82px;
+      font-family: var(--mono);
+      border: 1px solid transparent;
+    }
+    .sec-time { font-size: 12px; font-weight: 700; line-height: 1.2; }
+    .sec-delta { font-size: 10px; opacity: 0.9; margin-top: 2px; }
+    .sec-bar-track {
+      height: 3px;
+      width: 100%;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .sec-bar-fill { height: 100%; border-radius: 99px; }
+
+    .sec-purple {
+      background: rgba(191, 90, 242, 0.18);
+      border-color: rgba(191, 90, 242, 0.45);
+      color: #e5b8ff;
+      box-shadow: 0 0 12px rgba(191, 90, 242, 0.18);
+    }
+    .sec-purple .sec-bar-fill { background: #bf5af2; }
+
+    .sec-green {
+      background: rgba(48, 209, 88, 0.14);
+      border-color: rgba(48, 209, 88, 0.36);
+      color: #70ef91;
+    }
+    .sec-green .sec-bar-fill { background: #30d158; }
+
+    .sec-yellow {
+      background: rgba(255, 214, 10, 0.12);
+      border-color: rgba(255, 214, 10, 0.30);
+      color: #ffe66d;
+    }
+    .sec-yellow .sec-bar-fill { background: #ffd60a; }
+
+    .sec-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 3px; }
+
+    /* Selected Driver Spotlight Bar */
+    .driver-spotlight {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(8, 12, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 1.2fr repeat(4, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .driver-spotlight { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Circuit Sector Map Strip */
+    .circuit-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .circuit-strip { grid-template-columns: 1fr; }
+    }
+    .sector-card {
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: rgba(9, 13, 21, 0.85);
+      border: 1px solid rgba(191, 90, 242, 0.30);
+      position: relative;
+    }
+    .sector-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #d8b4fe;
+      font-weight: 700;
+    }
+    .sector-card-driver {
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .sector-card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
     /* Grid layouts */
     .two-col {
       display: grid;
@@ -342,7 +502,7 @@
     /* Matrix Heatmap */
     .matrix-grid {
       display: grid;
-      grid-template-columns: 90px repeat(6, 1fr);
+      grid-template-columns: 88px repeat(6, 1fr);
       gap: 6px;
       font-family: var(--mono);
       font-size: 12px;
@@ -366,12 +526,12 @@
       border-radius: 8px;
       font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: transform 0.15s ease;
     }
+    .mx-cell:hover { transform: scale(1.05); }
 
     /* Interactive Sandbox Sliders */
-    .slider-row {
-      margin-bottom: 14px;
-    }
+    .slider-row { margin-bottom: 14px; }
     .slider-label {
       display: flex;
       justify-content: space-between;
@@ -401,7 +561,23 @@
     .svg-box {
       width: 100%;
       overflow-x: auto;
+      position: relative;
     }
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(10, 14, 22, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #fff;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
     .insight-list {
       list-style: none;
       display: grid;
@@ -430,6 +606,8 @@
   </style>
 </head>
 <body>
+  <div class="chart-tooltip" id="chart-tooltip"></div>
+
   <div class="container">
     <!-- Top Header -->
     <header class="topbar">
@@ -445,22 +623,22 @@
         <span class="sp-badge">FP2 ✓</span>
         <span class="sp-badge">FP3 ✓</span>
         <span class="sp-badge">QUALI ✓</span>
-        <span class="sp-badge info" id="meta-sim-pill">2,000,000 SIMS</span>
+        <span class="sp-badge info" id="meta-sim-pill"><span class="live-dot"></span> 2,000,000 SIMS</span>
       </div>
     </header>
 
     <!-- Hero Row -->
     <section class="hero-grid">
       <div class="card hero-winner" id="hero-winner-card">
-        <div class="eyebrow">Monte Carlo Race Winner Prediction (Top 6 Qualifiers)</div>
+        <div class="eyebrow"><span class="live-dot"></span> Monte Carlo Race Winner Prediction (Top 6 Qualifiers)</div>
         <div class="winner-row">
           <div>
             <div class="winner-name" id="hero-name">Kimi Antonelli</div>
             <div class="winner-meta" id="hero-meta">#12 Mercedes · Starts P2 · FP1/FP2/FP3 Sweep · 2026 World Champion</div>
           </div>
           <div class="winner-prob-box">
-            <div class="winner-prob" id="hero-prob">47.24%</div>
-            <div class="winner-prob-sub" id="hero-prob-sub">Win Prob (±0.35% SE) · 86.4% Podium</div>
+            <div class="winner-prob" id="hero-prob">0.00%</div>
+            <div class="winner-prob-sub" id="hero-prob-sub">Win Prob (±0.035% SE) · 84.8% Podium</div>
           </div>
         </div>
         <div class="kpi-strip">
@@ -474,7 +652,7 @@
           </div>
           <div class="kpi-mini">
             <div class="kpi-mini-label">Median Win Margin</div>
-            <div class="kpi-mini-val" id="kpi-margin">6.84s</div>
+            <div class="kpi-mini-val" id="kpi-margin">6.96s</div>
           </div>
           <div class="kpi-mini">
             <div class="kpi-mini-label">Lusail SC Prior</div>
@@ -493,7 +671,7 @@
         <ul class="insight-list">
           <li class="insight-item"><strong>Mercedes Front-Row Lockout:</strong> Russell (1:21.695) &amp; Antonelli (1:21.823) hold an <strong>83.1%</strong> combined win probability; Antonelli swept FP1–FP3 and led FP2 Medium long runs (88.445s).</li>
           <li class="insight-item"><strong>Tyre Cap &amp; Fresh Hards:</strong> Mercedes &amp; Red Bull saved <strong>2 fresh C1 Hard sets</strong> (0 laps in practice), whereas McLaren scrubbed 1 Hard set (NOR 12L, PIA 15L), steering them toward M→H→M.</li>
-          <li class="insight-item"><strong>Verstappen P6 Safety Car Path:</strong> Verstappen's win chance nearly <strong>doubles under Safety Cars</strong> (6.45% SC vs 3.31% Clean), backed by 2 wins in the last 5 GPs.</li>
+          <li class="insight-item"><strong>Verstappen P6 Safety Car Path:</strong> Verstappen's win chance nearly <strong>doubles under Safety Cars</strong> (6.2% SC vs 3.5% Clean), backed by 2 wins in the last 5 GPs.</li>
         </ul>
       </div>
     </section>
@@ -503,10 +681,10 @@
       <div class="section-head">
         <div>
           <div class="section-title">Top-6 Qualifying Contenders — Win &amp; Podium Probabilities</div>
-          <div class="section-sub">Click any driver row to highlight telemetry below, or switch race condition filters</div>
+          <div class="section-sub">Click any driver row to inspect live telemetry spotlight &amp; highlight their long-run curve</div>
         </div>
         <div class="seg-group" id="scenario-toggle">
-          <button class="seg-btn active" data-mode="all" id="btn-all-races">All Races (2,000,000)</button>
+          <button class="seg-btn active" data-mode="all" id="btn-all-races">All Races (2.0M)</button>
           <button class="seg-btn" data-mode="sc">Safety Car Races</button>
           <button class="seg-btn" data-mode="clean">Clean Green-Flag</button>
         </div>
@@ -530,6 +708,49 @@
           <tbody id="leaderboard-body"></tbody>
         </table>
       </div>
+      <!-- Dynamic Driver Spotlight Bar -->
+      <div class="driver-spotlight" id="driver-spotlight"></div>
+    </section>
+
+    <!-- Official F1 Colored Sector Telemetry + Lusail Sector Map -->
+    <section class="card" style="margin-top:20px;">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Lusail Sector Telemetry &amp; Tyre Usage Breakdown</div>
+          <div class="section-sub">Official F1 sector coloring with exact gap to session best, theoretical ideal lap, speed trap &amp; practice tyre mileage</div>
+        </div>
+        <div class="seg-group" id="sector-session-toggle">
+          <button class="seg-btn active" data-sess="quali">Qualifying Sectors</button>
+          <button class="seg-btn" data-sess="fp3">FP3 Sectors</button>
+        </div>
+      </div>
+
+      <div class="sec-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#bf5af2;"></span> <strong>Purple:</strong> Session Best Sector</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#30d158;"></span> <strong>Green:</strong> Within +0.200s of Purple</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#ffd60a;"></span> <strong>Yellow:</strong> &gt; +0.200s off Purple</span>
+      </div>
+
+      <!-- 3-Sector Lusail Breakdown Cards -->
+      <div class="circuit-strip" id="circuit-strip"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Driver</th>
+              <th>Sector 1 (T1–T5)</th>
+              <th>Sector 2 (T6–T11)</th>
+              <th>Sector 3 (T12–T16)</th>
+              <th>Ideal Lap</th>
+              <th>FP3 → Q3 Gain</th>
+              <th>Speed Trap</th>
+              <th>Used H / M / S Laps</th>
+            </tr>
+          </thead>
+          <tbody id="sectors-body"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- Row 2: P1-P6 Finish Matrix + Interactive Live Simulator -->
@@ -538,7 +759,7 @@
         <div class="section-head">
           <div>
             <div class="section-title">Finish Position Probability Matrix (P1–P6)</div>
-            <div class="section-sub">Exact Monte Carlo probability (%) of finishing in each top-6 spot</div>
+            <div class="section-sub">2,000,000-race Monte Carlo probability (%) of finishing in each top-6 spot</div>
           </div>
         </div>
         <div id="position-matrix" class="matrix-grid"></div>
@@ -583,7 +804,7 @@
         <div class="section-head">
           <div>
             <div class="section-title">FP2 Evening Medium Long-Run Telemetry</div>
-            <div class="section-sub">Actual consecutive laps on C2 Medium under Qatar floodlights (27.0°C track)</div>
+            <div class="section-sub">Hover points for exact lap times on C2 Medium under Qatar floodlights (27.0°C track)</div>
           </div>
         </div>
         <div class="svg-box" id="chart-longrun"></div>
@@ -593,67 +814,42 @@
         <div class="section-head">
           <div>
             <div class="section-title" id="conv-title">Monte Carlo Win-Rate Convergence (1k → 2.0M Sims)</div>
-            <div class="section-sub">Stabilization of Top-4 contenders' win probabilities as sample size grows</div>
+            <div class="section-sub">Hover checkpoints to inspect win-rate stabilization up to 2,000,000 races</div>
           </div>
         </div>
         <div class="svg-box" id="chart-convergence"></div>
       </div>
     </section>
 
-    <!-- Row 4: Qualifying Sectors & Speed Trap + Full 22-Driver Starting Grid -->
-    <section class="two-col">
-      <div class="card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Qualifying Sectors, Speed Trap &amp; Practice Tyre Mileage</div>
-            <div class="section-sub">Best Q1–Q3 sectors (S1/S2/S3), max speed trap, and pre-race compound laps</div>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Driver</th>
-                <th>Best S1</th>
-                <th>Best S2</th>
-                <th>Best S3</th>
-                <th>Ideal Lap</th>
-                <th>Vmax</th>
-                <th>Used H/M/S</th>
-              </tr>
-            </thead>
-            <tbody id="sectors-body"></tbody>
-          </table>
+    <!-- Row 4: Full 22-Driver Official Starting Grid -->
+    <section class="card" style="margin-top:20px;">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Full 22-Driver Official Starting Grid</div>
+          <div class="section-sub">Qatar GP Grid (incl. Câmara 3-place impeding drop &amp; Pérez carryover penalty)</div>
         </div>
       </div>
-
-      <div class="card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Full 22-Driver Official Starting Grid</div>
-            <div class="section-sub">Qatar GP Grid (incl. Câmara 3-place impeding drop &amp; Pérez carryover penalty)</div>
-          </div>
-        </div>
-        <div class="table-wrap" style="max-height:330px; overflow-y:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Grid</th>
-                <th>Driver</th>
-                <th>Team</th>
-                <th>Quali</th>
-                <th>FP3</th>
-              </tr>
-            </thead>
-            <tbody id="full-grid-body"></tbody>
-          </table>
-        </div>
+      <div class="table-wrap" style="max-height:340px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Grid</th>
+              <th>Driver</th>
+              <th>Team</th>
+              <th>Q1</th>
+              <th>Q2</th>
+              <th>Q3</th>
+              <th>FP3 Best</th>
+            </tr>
+          </thead>
+          <tbody id="full-grid-body"></tbody>
+        </table>
       </div>
     </section>
 
     <footer class="footer">
       <div>Data: OpenF1 API (FP1 11421, FP2 11422, FP3 11423, Qualifying 11424) + 2026 Season Telemetry</div>
-      <div>2026 Qatar GP Top-6 Monte Carlo Predictor · Standalone HTML/JS Telemetry App</div>
+      <div>2026 Qatar GP Top-6 Monte Carlo Predictor · 2,000,000 Coupled Simulations</div>
     </footer>
   </div>
 
@@ -664,7 +860,17 @@
     const TELEM = DATA.telemetry;
     const FULL_GRID = DATA.full_grid || [];
     let currentMode = "all";
+    let sectorSession = "quali";
     let selectedDriver = SIM.predicted_winner;
+
+    const tooltip = document.getElementById("chart-tooltip");
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      tooltip.style.left = `${evt.clientX + 12}px`;
+      tooltip.style.top = `${evt.clientY - 28}px`;
+    }
+    function hideTip() { tooltip.style.display = "none"; }
 
     function fmtTime(sec) {
       if (sec == null) return "—";
@@ -683,20 +889,64 @@
       return `<div class="tyre-seq">${dots} <span style="color:#98a2b3;margin-left:4px;">${pitPart}</span></div>`;
     }
 
+    function animateCounter(el, targetVal, suffix = "%", duration = 700) {
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${(targetVal * eased).toFixed(2)}${suffix}`;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
     function renderHero() {
       const top = SIM.predictions[0];
+      const tTop = TELEM.find(d => d.code === top.code);
       document.getElementById("hero-name").textContent = `${top.full_name} (${top.code})`;
       document.getElementById("hero-meta").textContent =
-        `#${TELEM.find(d => d.code === top.code).driver_number} ${top.team} · Starts P${top.grid_pos} · Swept FP1/FP2/FP3 · 2026 World Champion`;
-      document.getElementById("hero-prob").textContent = `${top.win_prob_pct.toFixed(2)}%`;
+        `#${tTop.driver_number} ${top.team} · Starts P${top.grid_pos} · Swept FP1/FP2/FP3 · 2026 World Champion`;
+      animateCounter(document.getElementById("hero-prob"), top.win_prob_pct, "%", 800);
       document.getElementById("hero-prob-sub").textContent =
-        `Win Prob (±${top.win_prob_se_pct.toFixed(2)}% SE) · ${top.podium_prob_pct.toFixed(1)}% Podium`;
+        `Win Prob (±${top.win_prob_se_pct.toFixed(3)}% SE) · ${top.podium_prob_pct.toFixed(1)}% Podium`;
       const pole = [...SIM.predictions].sort((a, b) => a.grid_pos - b.grid_pos)[0];
       const lrBest = [...SIM.predictions].sort((a, b) => a.fp2_lr_s - b.fp2_lr_s)[0];
       document.getElementById("kpi-pole").textContent = `${pole.code} · ${fmtTime(pole.quali_s)}`;
       document.getElementById("kpi-lr").textContent = `${lrBest.code} · ${lrBest.fp2_lr_s.toFixed(3)}s`;
       document.getElementById("kpi-margin").textContent = `${SIM.meta.median_win_margin_s.toFixed(2)}s`;
       document.getElementById("kpi-sc").textContent = `${Math.round(SIM.meta.sc_prob * 100)}% SC · ${Math.round(SIM.meta.vsc_prob * 100)}% VSC`;
+    }
+
+    function renderDriverSpotlight() {
+      const p = SIM.predictions.find(d => d.code === selectedDriver) || SIM.predictions[0];
+      const t = TELEM.find(d => d.code === p.code);
+      const degSlope = t.practice.fp2_long_run_deg_slope_s_per_lap;
+      const freshH = t.fresh_hard_sets_remaining;
+      document.getElementById("driver-spotlight").innerHTML = `
+        <div class="drv-tag">
+          <span class="team-bar" style="background:${p.team_colour};height:34px;"></span>
+          <div>
+            <div style="font-size:11px;color:#98a2b3;text-transform:uppercase;letter-spacing:0.06em;">Selected Driver Spotlight</div>
+            <div style="font-weight:800;font-size:15px;">${p.full_name} <span class="mono" style="color:${p.team_colour};">(${p.code})</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-mini-label">2026 Season Form</div>
+          <div class="kpi-mini-val">${t.season_2026.wins}W · ${t.season_2026.podiums}P (${t.championship_pts} pts)</div>
+        </div>
+        <div>
+          <div class="kpi-mini-label">FP2 Med Deg Slope</div>
+          <div class="kpi-mini-val">${degSlope >= 0 ? "+" : ""}${degSlope.toFixed(3)} s/lap</div>
+        </div>
+        <div>
+          <div class="kpi-mini-label">Fresh C1 Hards Left</div>
+          <div class="kpi-mini-val">${freshH} Fresh Set${freshH > 1 ? "s" : ""} (0L used)</div>
+        </div>
+        <div>
+          <div class="kpi-mini-label">Quali Speed Trap</div>
+          <div class="kpi-mini-val">${t.quali.max_speed_kmh} km/h</div>
+        </div>
+      `;
     }
 
     function renderLeaderboard() {
@@ -744,9 +994,96 @@
         row.addEventListener("click", () => {
           selectedDriver = row.dataset.code;
           renderLeaderboard();
+          renderDriverSpotlight();
           renderLongRunChart();
         });
       });
+      renderDriverSpotlight();
+    }
+
+    function sectorBadge(val, bestVal, maxGap = 0.5) {
+      const delta = val - bestVal;
+      let cls = "sec-yellow";
+      if (delta <= 0.0005) cls = "sec-purple";
+      else if (delta <= 0.200) cls = "sec-green";
+      const pct = Math.max(18, Math.min(100, 100 - (delta / maxGap) * 82));
+      const dTxt = delta <= 0.0005 ? "PURPLE BEST" : `+${delta.toFixed(3)}s`;
+      return `
+        <div class="sec-cell ${cls}">
+          <span class="sec-time">${val.toFixed(3)}s</span>
+          <span class="sec-delta">${dTxt}</span>
+          <div class="sec-bar-track"><div class="sec-bar-fill" style="width:${pct.toFixed(0)}%;"></div></div>
+        </div>
+      `;
+    }
+
+    function renderSectors() {
+      const isQ = sectorSession === "quali";
+      const rows = TELEM.map(d => {
+        const s1 = isQ ? d.quali.best_s1 : d.practice.fp3_best_s1;
+        const s2 = isQ ? d.quali.best_s2 : d.practice.fp3_best_s2;
+        const s3 = isQ ? d.quali.best_s3 : d.practice.fp3_best_s3;
+        const ideal = s1 + s2 + s3;
+        const gain = d.quali.q3_s - d.practice.fp3_best_s;
+        return { d, s1, s2, s3, ideal, gain };
+      });
+
+      const bestS1 = Math.min(...rows.map(r => r.s1));
+      const bestS2 = Math.min(...rows.map(r => r.s2));
+      const bestS3 = Math.min(...rows.map(r => r.s3));
+
+      const ownS1 = rows.find(r => r.s1 === bestS1);
+      const ownS2 = rows.find(r => r.s2 === bestS2);
+      const ownS3 = rows.find(r => r.s3 === bestS3);
+
+      const sectorMeta = [
+        { title: "Sector 1 · T1–T5", owner: ownS1, time: bestS1, desc: "Turn 1 heavy braking & fast direction change" },
+        { title: "Sector 2 · T6–T11", owner: ownS2, time: bestS2, desc: "High-speed sweeping curves (peak front-left tyre load)" },
+        { title: "Sector 3 · T12–T16", owner: ownS3, time: bestS3, desc: "Triple-right apex & main straight DRS zone" },
+      ];
+      document.getElementById("circuit-strip").innerHTML = sectorMeta.map(s => `
+        <div class="sector-card">
+          <div class="sector-card-top">
+            <span>${s.title}</span>
+            <span class="mono" style="color:#e5b8ff;">${s.time.toFixed(3)}s</span>
+          </div>
+          <div class="sector-card-driver" style="color:${s.owner.d.team_colour};">
+            ${s.owner.d.code} · ${s.owner.d.team}
+          </div>
+          <div class="sector-card-desc">${s.desc}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("sectors-body").innerHTML = rows.map(r => {
+        const u = r.d.tyre_usage_before_race;
+        const gainColor = r.gain < -0.75 ? "#30d158" : "#64d2ff";
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;"><span style="color:${r.d.team_colour};">●</span> ${r.d.code}</td>
+            <td>${sectorBadge(r.s1, bestS1)}</td>
+            <td>${sectorBadge(r.s2, bestS2)}</td>
+            <td>${sectorBadge(r.s3, bestS3)}</td>
+            <td class="mono" style="font-weight:700;">${fmtTime(r.ideal)}</td>
+            <td class="mono" style="color:${gainColor};font-weight:700;">${r.gain.toFixed(3)}s</td>
+            <td class="mono">${r.d.quali.max_speed_kmh} km/h</td>
+            <td class="mono">${u.HARD} / ${u.MEDIUM} / ${u.SOFT}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderFullGrid() {
+      document.getElementById("full-grid-body").innerHTML = FULL_GRID.map(g => `
+        <tr style="${g.grid_pos <= 6 ? 'background:rgba(0,215,182,0.06);' : ''}">
+          <td class="mono" style="font-weight:700;">P${g.grid_pos}</td>
+          <td class="mono"><span style="color:${g.team_colour};">●</span> ${g.code}</td>
+          <td>${g.team}</td>
+          <td class="mono">${fmtTime(g.q1_s)}</td>
+          <td class="mono">${fmtTime(g.q2_s)}</td>
+          <td class="mono" style="font-weight:700;">${fmtTime(g.q3_s)}</td>
+          <td class="mono">${fmtTime(g.fp3_best_s)}</td>
+        </tr>
+      `).join("");
     }
 
     function renderMatrix() {
@@ -756,9 +1093,9 @@
       SIM.predictions.forEach(p => {
         html += `<div class="mx-drv"><span style="width:8px;height:8px;border-radius:50%;background:${p.team_colour};display:inline-block;"></span>${p.code}</div>`;
         p.position_distribution_pct.forEach(val => {
-          const alpha = Math.min(0.68, 0.05 + (val / 55.0) * 0.63);
+          const alpha = Math.min(0.72, 0.05 + (val / 52.0) * 0.67);
           const bg = `rgba(0, 215, 182, ${alpha.toFixed(3)})`;
-          html += `<div class="mx-cell" style="background:${bg}; color:${val > 25 ? '#fff' : '#cbd5e1'}">${val.toFixed(1)}%</div>`;
+          html += `<div class="mx-cell" style="background:${bg}; color:${val > 22 ? '#fff' : '#cbd5e1'}">${val.toFixed(1)}%</div>`;
         });
       });
       el.innerHTML = html;
@@ -766,7 +1103,7 @@
 
     function renderLongRunChart() {
       const container = document.getElementById("chart-longrun");
-      const w = 610, h = 260, padL = 48, padR = 18, padT = 20, padB = 34;
+      const w = 610, h = 260, padL = 48, padR = 18, padT = 24, padB = 34;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const minY = 86.8, maxY = 91.8, maxX = 14;
 
@@ -786,25 +1123,31 @@
 
       const dashMap = { RUS: "5,3", PIA: "4,3", HAD: "4,3" };
       let paths = "";
+      let dots = "";
       let legend = "";
       TELEM.forEach((d, idx) => {
         const laps = d.practice.fp2_long_run_laps || [];
         const pts = laps.map((val, i) => `${xScale(i + 1).toFixed(1)},${yScale(val).toFixed(1)}`).join(" ");
         const isSel = d.code === selectedDriver;
-        const opacity = isSel ? 1.0 : 0.55;
+        const opacity = isSel ? 1.0 : 0.50;
         const sw = isSel ? 3.0 : 1.7;
         const dash = dashMap[d.code] ? `stroke-dasharray="${dashMap[d.code]}"` : "";
         paths += `<polyline fill="none" stroke="${d.team_colour}" stroke-width="${sw}" stroke-opacity="${opacity}" ${dash} points="${pts}"/>`;
-        if (isSel) {
-          laps.forEach((val, i) => {
-            paths += `<circle cx="${xScale(i + 1).toFixed(1)}" cy="${yScale(val).toFixed(1)}" r="3" fill="${d.team_colour}"/>`;
-          });
-        }
+        laps.forEach((val, i) => {
+          const r = isSel ? 4.2 : 2.6;
+          dots += `<circle class="lr-pt" data-drv="${d.code}" data-lap="${i + 1}" data-val="${val.toFixed(3)}" cx="${xScale(i + 1).toFixed(1)}" cy="${yScale(val).toFixed(1)}" r="${r}" fill="${d.team_colour}" fill-opacity="${isSel ? 1 : 0.65}" style="cursor:pointer;"/>`;
+        });
         const lx = padL + idx * 92;
         legend += `<rect x="${lx}" y="4" width="10" height="3" fill="${d.team_colour}"/><text x="${lx + 14}" y="9" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">${d.code}</text>`;
       });
 
-      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${legend}${gridLines}${paths}</svg>`;
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${legend}${gridLines}${paths}${dots}</svg>`;
+      container.querySelectorAll(".lr-pt").forEach(pt => {
+        pt.addEventListener("mousemove", evt => {
+          showTip(evt, `<strong>${pt.dataset.drv}</strong> · Lap ${pt.dataset.lap}<br/>${pt.dataset.val}s (Medium)`);
+        });
+        pt.addEventListener("mouseleave", hideTip);
+      });
     }
 
     function renderConvergenceChart() {
@@ -830,50 +1173,29 @@
       });
 
       let paths = "";
+      let dots = "";
       let legend = "";
       top4.forEach((d, idx) => {
         const pts = conv.map((c, i) => `${xScale(i).toFixed(1)},${yScale(c.win_probs[d.code] || 0).toFixed(1)}`).join(" ");
         const dash = d.code === "RUS" ? `stroke-dasharray="5,3"` : "";
         paths += `<polyline fill="none" stroke="${d.team_colour}" stroke-width="2.5" ${dash} points="${pts}"/>`;
         conv.forEach((c, i) => {
-          paths += `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(c.win_probs[d.code] || 0).toFixed(1)}" r="3" fill="${d.team_colour}"/>`;
+          const val = (c.win_probs[d.code] || 0).toFixed(2);
+          dots += `<circle class="cv-pt" data-drv="${d.code}" data-sims="${c.n_sims.toLocaleString()}" data-val="${val}" cx="${xScale(i).toFixed(1)}" cy="${yScale(c.win_probs[d.code] || 0).toFixed(1)}" r="3.6" fill="${d.team_colour}" style="cursor:pointer;"/>`;
         });
-        const lx = padL + idx * 120;
+        const lx = padL + idx * 124;
         legend += `<rect x="${lx}" y="4" width="12" height="3" fill="${d.team_colour}"/><text x="${lx + 16}" y="9" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">${d.code} (${d.win_prob_pct.toFixed(1)}%)</text>`;
       });
 
-      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${legend}${grid}${paths}</svg>`;
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${legend}${grid}${paths}${dots}</svg>`;
+      container.querySelectorAll(".cv-pt").forEach(pt => {
+        pt.addEventListener("mousemove", evt => {
+          showTip(evt, `<strong>${pt.dataset.drv}</strong> @ ${pt.dataset.sims} sims<br/>Win Prob: ${pt.dataset.val}%`);
+        });
+        pt.addEventListener("mouseleave", hideTip);
+      });
     }
 
-    function renderSectorsAndGrid() {
-      document.getElementById("sectors-body").innerHTML = TELEM.map(d => {
-        const q = d.quali;
-        const u = d.tyre_usage_before_race;
-        return `
-          <tr>
-            <td class="mono" style="font-weight:700;"><span style="color:${d.team_colour};">●</span> ${d.code}</td>
-            <td class="mono">${q.best_s1.toFixed(3)}</td>
-            <td class="mono">${q.best_s2.toFixed(3)}</td>
-            <td class="mono">${q.best_s3.toFixed(3)}</td>
-            <td class="mono">${fmtTime(q.ideal_lap_s)}</td>
-            <td class="mono">${q.max_speed_kmh} km/h</td>
-            <td class="mono">${u.HARD} / ${u.MEDIUM} / ${u.SOFT}</td>
-          </tr>
-        `;
-      }).join("");
-
-      document.getElementById("full-grid-body").innerHTML = FULL_GRID.map(g => `
-        <tr style="${g.grid_pos <= 6 ? 'background:rgba(0,215,182,0.06);' : ''}">
-          <td class="mono" style="font-weight:700;">P${g.grid_pos}</td>
-          <td class="mono"><span style="color:${g.team_colour};">●</span> ${g.code}</td>
-          <td>${g.team}</td>
-          <td class="mono">${fmtTime(g.quali_best_s)}</td>
-          <td class="mono">${fmtTime(g.fp3_best_s)}</td>
-        </tr>
-      `).join("");
-    }
-
-    // Fast In-Browser Coupled 2,000-Race Live Monte Carlo Simulator
     function gaussRand() {
       let u = 0, v = 0;
       while (u === 0) u = Math.random();
@@ -894,13 +1216,12 @@
       for (let s = 0; s < nSims; s++) {
         const hasSC = Math.random() < scProb;
         const scLap = hasSC ? Math.floor(3 + Math.random() * 46) : -1;
-        const times = ordered.map((d, idx) => (d.grid_pos - 1) * 0.34 * dirtyMult + gaussRand() * 0.42);
+        const times = ordered.map(d => (d.grid_pos - 1) * 0.34 * dirtyMult + gaussRand() * 0.42);
         const jitter = ordered.map(() => gaussRand() * 0.25);
 
         for (let lap = 1; lap <= 57; lap++) {
           const isSC = hasSC && lap >= scLap && lap < scLap + 4;
           const fuel = 0.055 * (57 - lap);
-          // Rank current order
           const rankOrder = ordered.map((_, i) => i).sort((a, b) => times[a] - times[b]);
           for (let r = 0; r < rankOrder.length; r++) {
             const i = rankOrder[r];
@@ -913,13 +1234,9 @@
             } else if (r > 0) {
               const ahead = rankOrder[r - 1];
               const gap = times[i] - times[ahead];
-              if (gap < 1.35 * dirtyMult) {
-                lapT += 0.28 * dirtyMult;
-              }
+              if (gap < 1.35 * dirtyMult) lapT += 0.28 * dirtyMult;
             }
-            if (lap === 18 || lap === 38) {
-              lapT += isSC ? 13.0 : 27.0;
-            }
+            if (lap === 18 || lap === 38) lapT += isSC ? 13.0 : 27.0;
             times[i] += lapT;
           }
           if (isSC) {
@@ -961,6 +1278,15 @@
       });
     });
 
+    document.querySelectorAll("#sector-session-toggle .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sector-session-toggle .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        sectorSession = btn.dataset.sess;
+        renderSectors();
+      });
+    });
+
     ["inp-sc", "inp-temp", "inp-dirty"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => {
         document.getElementById("val-sc").textContent = `${document.getElementById("inp-sc").value}%`;
@@ -973,10 +1299,11 @@
     // Init Render
     renderHero();
     renderLeaderboard();
+    renderSectors();
     renderMatrix();
     renderLongRunChart();
     renderConvergenceChart();
-    renderSectorsAndGrid();
+    renderFullGrid();
     runLiveBrowserSim();
   </script>
 </body>
