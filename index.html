@@ -437,7 +437,7 @@
         <span class="f1-pill">F1 2026</span>
         <div>
           <div class="brand-title">Qatar Grand Prix — Top-6 Monte Carlo Winner Predictor</div>
-          <div class="brand-sub">Lusail International Circuit · 57 Laps · Mandatory 27-Lap Tyre Stint Limit · 20,000 Coupled Race Simulations</div>
+          <div class="brand-sub" id="brand-sub">Lusail International Circuit · 57 Laps · Mandatory 27-Lap Tyre Stint Limit · 2,000,000 Coupled Race Simulations</div>
         </div>
       </div>
       <div class="session-pills">
@@ -445,7 +445,7 @@
         <span class="sp-badge">FP2 ✓</span>
         <span class="sp-badge">FP3 ✓</span>
         <span class="sp-badge">QUALI ✓</span>
-        <span class="sp-badge info" id="meta-sim-pill">20,000 SIMS</span>
+        <span class="sp-badge info" id="meta-sim-pill">2,000,000 SIMS</span>
       </div>
     </header>
 
@@ -506,7 +506,7 @@
           <div class="section-sub">Click any driver row to highlight telemetry below, or switch race condition filters</div>
         </div>
         <div class="seg-group" id="scenario-toggle">
-          <button class="seg-btn active" data-mode="all">All Races (20,000)</button>
+          <button class="seg-btn active" data-mode="all" id="btn-all-races">All Races (2,000,000)</button>
           <button class="seg-btn" data-mode="sc">Safety Car Races</button>
           <button class="seg-btn" data-mode="clean">Clean Green-Flag</button>
         </div>
@@ -592,7 +592,7 @@
       <div class="card">
         <div class="section-head">
           <div>
-            <div class="section-title">Monte Carlo Win-Rate Convergence (500 → 20,000 Sims)</div>
+            <div class="section-title" id="conv-title">Monte Carlo Win-Rate Convergence (1k → 2.0M Sims)</div>
             <div class="section-sub">Stabilization of Top-4 contenders' win probabilities as sample size grows</div>
           </div>
         </div>
@@ -825,7 +825,8 @@
       }
       conv.forEach((c, i) => {
         const px = xScale(i);
-        grid += `<text x="${px}" y="${h - 10}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono" text-anchor="middle">${(c.n_sims / 1000).toFixed(1)}k</text>`;
+        const lbl = c.n_sims >= 1000000 ? `${(c.n_sims / 1000000).toFixed(1)}M` : `${(c.n_sims / 1000).toFixed(0)}k`;
+        grid += `<text x="${px}" y="${h - 10}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono" text-anchor="middle">${lbl}</text>`;
       });
 
       let paths = "";

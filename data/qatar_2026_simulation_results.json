@@ -457,16 +457,17 @@
   ],
   "simulation": {
     "meta": {
-      "n_sims": 20000,
+      "n_sims": 2000000,
+      "runtime_sec": 164.62,
       "seed": 20261129,
       "total_laps": 57,
       "max_stint_cap": 27,
       "sc_prob": 0.72,
       "vsc_prob": 0.22,
-      "sc_races_simulated": 14444,
-      "clean_races_simulated": 5556,
-      "median_win_margin_s": 5.91,
-      "mean_win_margin_s": 9.2
+      "sc_races_simulated": 1439244,
+      "clean_races_simulated": 560756,
+      "median_win_margin_s": 6.96,
+      "mean_win_margin_s": 9.94
     },
     "predicted_winner": "ANT",
     "predictions": [
@@ -480,21 +481,21 @@
         "fp3_s": 82.4,
         "fp2_lr_s": 88.445,
         "base_race_pace_s": 83.282,
-        "win_prob_pct": 47.24,
-        "win_prob_se_pct": 0.35,
-        "podium_prob_pct": 86.4,
-        "dnf_prob_pct": 4.53,
-        "expected_finish_pos": 2.05,
-        "expected_race_time_min": 84.05,
-        "win_prob_sc_race_pct": 47.21,
-        "win_prob_clean_race_pct": 47.32,
+        "win_prob_pct": 46.08,
+        "win_prob_se_pct": 0.035,
+        "podium_prob_pct": 84.8,
+        "dnf_prob_pct": 4.57,
+        "expected_finish_pos": 2.1,
+        "expected_race_time_min": 84.15,
+        "win_prob_sc_race_pct": 46.41,
+        "win_prob_clean_race_pct": 45.25,
         "position_distribution_pct": [
-          47.24,
-          27.02,
-          12.14,
-          5.72,
-          3.06,
-          4.82
+          46.08,
+          24.99,
+          13.73,
+          7.36,
+          3.24,
+          4.6
         ],
         "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
       },
@@ -508,21 +509,21 @@
         "fp3_s": 82.649,
         "fp2_lr_s": 88.728,
         "base_race_pace_s": 83.41,
-        "win_prob_pct": 35.82,
-        "win_prob_se_pct": 0.34,
-        "podium_prob_pct": 80.25,
-        "dnf_prob_pct": 6.9,
-        "expected_finish_pos": 2.38,
-        "expected_race_time_min": 84.11,
-        "win_prob_sc_race_pct": 34.11,
-        "win_prob_clean_race_pct": 40.26,
+        "win_prob_pct": 37.05,
+        "win_prob_se_pct": 0.034,
+        "podium_prob_pct": 78.18,
+        "dnf_prob_pct": 7.0,
+        "expected_finish_pos": 2.42,
+        "expected_race_time_min": 84.21,
+        "win_prob_sc_race_pct": 35.34,
+        "win_prob_clean_race_pct": 41.46,
         "position_distribution_pct": [
-          35.82,
-          29.96,
-          14.47,
-          7.65,
-          4.51,
-          7.59
+          37.05,
+          25.61,
+          15.52,
+          9.65,
+          4.88,
+          7.27
         ],
         "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
       },
@@ -536,21 +537,21 @@
         "fp3_s": 83.268,
         "fp2_lr_s": 89.253,
         "base_race_pace_s": 83.704,
-        "win_prob_pct": 6.4,
-        "win_prob_se_pct": 0.17,
-        "podium_prob_pct": 44.18,
-        "dnf_prob_pct": 6.82,
-        "expected_finish_pos": 3.8,
-        "expected_race_time_min": 84.3,
-        "win_prob_sc_race_pct": 6.49,
-        "win_prob_clean_race_pct": 6.14,
+        "win_prob_pct": 6.63,
+        "win_prob_se_pct": 0.018,
+        "podium_prob_pct": 46.54,
+        "dnf_prob_pct": 6.97,
+        "expected_finish_pos": 3.72,
+        "expected_race_time_min": 84.4,
+        "win_prob_sc_race_pct": 6.77,
+        "win_prob_clean_race_pct": 6.26,
         "position_distribution_pct": [
-          6.4,
-          15.03,
-          22.76,
-          20.87,
-          18.09,
-          16.86
+          6.63,
+          18.01,
+          21.91,
+          20.0,
+          17.02,
+          16.43
         ],
         "primary_strategy": "MEDIUM->HARD->MEDIUM @ L17,40"
       },
@@ -564,21 +565,21 @@
         "fp3_s": 82.91,
         "fp2_lr_s": 88.91,
         "base_race_pace_s": 83.615,
-        "win_prob_pct": 5.58,
-        "win_prob_se_pct": 0.16,
-        "podium_prob_pct": 38.96,
-        "dnf_prob_pct": 6.88,
-        "expected_finish_pos": 3.92,
-        "expected_race_time_min": 84.29,
-        "win_prob_sc_race_pct": 6.45,
-        "win_prob_clean_race_pct": 3.31,
+        "win_prob_pct": 5.48,
+        "win_prob_se_pct": 0.016,
+        "podium_prob_pct": 40.05,
+        "dnf_prob_pct": 7.0,
+        "expected_finish_pos": 3.9,
+        "expected_race_time_min": 84.39,
+        "win_prob_sc_race_pct": 6.23,
+        "win_prob_clean_race_pct": 3.55,
         "position_distribution_pct": [
-          5.58,
-          13.0,
-          20.4,
-          22.95,
-          20.63,
-          17.45
+          5.48,
+          14.6,
+          19.98,
+          21.89,
+          20.38,
+          17.68
         ],
         "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
       },
@@ -592,21 +593,21 @@
         "fp3_s": 83.087,
         "fp2_lr_s": 89.186,
         "base_race_pace_s": 83.777,
-        "win_prob_pct": 2.66,
-        "win_prob_se_pct": 0.11,
-        "podium_prob_pct": 26.64,
-        "dnf_prob_pct": 6.61,
-        "expected_finish_pos": 4.35,
-        "expected_race_time_min": 84.35,
-        "win_prob_sc_race_pct": 3.12,
-        "win_prob_clean_race_pct": 1.48,
+        "win_prob_pct": 2.78,
+        "win_prob_se_pct": 0.012,
+        "podium_prob_pct": 29.01,
+        "dnf_prob_pct": 6.48,
+        "expected_finish_pos": 4.27,
+        "expected_race_time_min": 84.45,
+        "win_prob_sc_race_pct": 3.15,
+        "win_prob_clean_race_pct": 1.81,
         "position_distribution_pct": [
-          2.66,
-          7.98,
-          16.0,
-          22.58,
-          26.73,
-          24.05
+          2.78,
+          9.68,
+          16.56,
+          22.39,
+          25.48,
+          23.12
         ],
         "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
       },
@@ -620,327 +621,91 @@
         "fp3_s": 83.289,
         "fp2_lr_s": 89.526,
         "base_race_pace_s": 83.828,
-        "win_prob_pct": 2.31,
-        "win_prob_se_pct": 0.11,
-        "podium_prob_pct": 23.55,
-        "dnf_prob_pct": 4.92,
-        "expected_finish_pos": 4.5,
-        "expected_race_time_min": 84.4,
-        "win_prob_sc_race_pct": 2.62,
-        "win_prob_clean_race_pct": 1.49,
+        "win_prob_pct": 1.98,
+        "win_prob_se_pct": 0.01,
+        "podium_prob_pct": 21.4,
+        "dnf_prob_pct": 4.57,
+        "expected_finish_pos": 4.58,
+        "expected_race_time_min": 84.52,
+        "win_prob_sc_race_pct": 2.1,
+        "win_prob_clean_race_pct": 1.66,
         "position_distribution_pct": [
-          2.31,
-          7.02,
-          14.23,
-          20.23,
-          26.98,
-          29.24
+          1.98,
+          7.11,
+          12.31,
+          18.71,
+          29.0,
+          30.89
         ],
         "primary_strategy": "MEDIUM->HARD->MEDIUM @ L17,40"
       }
     ],
-    "strategy_win_share_pct": {
-      "M->H->H": 33.23,
-      "H->M->H": 29.44,
-      "H->H->M": 28.62,
-      "M->M->H": 3.77,
-      "M->H->M": 2.83,
-      "H->M->M": 2.1
-    },
     "convergence": [
       {
-        "n_sims": 500,
+        "n_sims": 100000,
         "win_probs": {
-          "RUS": 33.6,
-          "ANT": 47.0,
-          "NOR": 8.8,
-          "PIA": 2.8,
-          "HAD": 2.8,
-          "VER": 5.0
+          "RUS": 37.125,
+          "ANT": 45.894,
+          "NOR": 6.766,
+          "PIA": 1.995,
+          "HAD": 2.77,
+          "VER": 5.45
         }
       },
       {
-        "n_sims": 1000,
+        "n_sims": 100000,
         "win_probs": {
-          "RUS": 33.3,
-          "ANT": 48.1,
-          "NOR": 8.0,
-          "PIA": 2.9,
-          "HAD": 2.7,
-          "VER": 5.0
+          "RUS": 37.125,
+          "ANT": 45.894,
+          "NOR": 6.766,
+          "PIA": 1.995,
+          "HAD": 2.77,
+          "VER": 5.45
         }
       },
       {
-        "n_sims": 2500,
+        "n_sims": 100000,
         "win_probs": {
-          "RUS": 35.16,
-          "ANT": 47.04,
-          "NOR": 7.24,
-          "PIA": 2.24,
-          "HAD": 2.68,
-          "VER": 5.64
+          "RUS": 37.125,
+          "ANT": 45.894,
+          "NOR": 6.766,
+          "PIA": 1.995,
+          "HAD": 2.77,
+          "VER": 5.45
         }
       },
       {
-        "n_sims": 5000,
+        "n_sims": 300000,
         "win_probs": {
-          "RUS": 34.7,
-          "ANT": 48.28,
-          "NOR": 6.6,
-          "PIA": 2.2,
-          "HAD": 2.62,
-          "VER": 5.6
+          "RUS": 37.109,
+          "ANT": 45.859,
+          "NOR": 6.743,
+          "PIA": 1.976,
+          "HAD": 2.781,
+          "VER": 5.532
         }
       },
       {
-        "n_sims": 10000,
+        "n_sims": 1000000,
         "win_probs": {
-          "RUS": 35.39,
-          "ANT": 47.65,
-          "NOR": 6.34,
-          "PIA": 2.24,
-          "HAD": 2.72,
-          "VER": 5.66
+          "RUS": 37.015,
+          "ANT": 46.078,
+          "NOR": 6.645,
+          "PIA": 1.983,
+          "HAD": 2.788,
+          "VER": 5.49
         }
       },
       {
-        "n_sims": 15000,
+        "n_sims": 2000000,
         "win_probs": {
-          "RUS": 35.64,
-          "ANT": 47.44,
-          "NOR": 6.49,
-          "PIA": 2.35,
-          "HAD": 2.67,
-          "VER": 5.4
+          "RUS": 37.053,
+          "ANT": 46.083,
+          "NOR": 6.631,
+          "PIA": 1.98,
+          "HAD": 2.776,
+          "VER": 5.476
         }
-      },
-      {
-        "n_sims": 20000,
-        "win_probs": {
-          "RUS": 35.82,
-          "ANT": 47.24,
-          "NOR": 6.4,
-          "PIA": 2.31,
-          "HAD": 2.66,
-          "VER": 5.58
-        }
-      }
-    ],
-    "sample_races": [
-      {
-        "sim_id": 1,
-        "safety_car": true,
-        "winner": "ANT",
-        "order": [
-          {
-            "pos": 1,
-            "code": "ANT",
-            "gap_s": 0.0,
-            "strategy": "H->M->H @L17,38"
-          },
-          {
-            "pos": 2,
-            "code": "RUS",
-            "gap_s": 13.42,
-            "strategy": "H->M->H @L17,38"
-          },
-          {
-            "pos": 3,
-            "code": "VER",
-            "gap_s": 23.6,
-            "strategy": "M->H->H @L16,35"
-          },
-          {
-            "pos": 4,
-            "code": "NOR",
-            "gap_s": 27.64,
-            "strategy": "H->M->M @L21,40"
-          },
-          {
-            "pos": 5,
-            "code": "PIA",
-            "gap_s": 38.23,
-            "strategy": "H->M->M @L20,37"
-          },
-          {
-            "pos": 6,
-            "code": "HAD",
-            "gap_s": 38.98,
-            "strategy": "H->H->M @L17,40"
-          }
-        ]
-      },
-      {
-        "sim_id": 2,
-        "safety_car": true,
-        "winner": "ANT",
-        "order": [
-          {
-            "pos": 1,
-            "code": "ANT",
-            "gap_s": 0.0,
-            "strategy": "H->H->M @L17,37"
-          },
-          {
-            "pos": 2,
-            "code": "NOR",
-            "gap_s": 9.57,
-            "strategy": "H->M->M @L23,37"
-          },
-          {
-            "pos": 3,
-            "code": "RUS",
-            "gap_s": 14.76,
-            "strategy": "H->M->H @L20,35"
-          },
-          {
-            "pos": 4,
-            "code": "PIA",
-            "gap_s": 21.57,
-            "strategy": "M->H->M @L16,42"
-          },
-          {
-            "pos": 5,
-            "code": "VER",
-            "gap_s": 22.45,
-            "strategy": "M->H->H @L19,35"
-          },
-          {
-            "pos": 6,
-            "code": "HAD",
-            "gap_s": "DNF",
-            "strategy": "M->H->H @L15,35"
-          }
-        ]
-      },
-      {
-        "sim_id": 3,
-        "safety_car": true,
-        "winner": "ANT",
-        "order": [
-          {
-            "pos": 1,
-            "code": "ANT",
-            "gap_s": 0.0,
-            "strategy": "M->H->H @L19,37"
-          },
-          {
-            "pos": 2,
-            "code": "RUS",
-            "gap_s": 16.07,
-            "strategy": "H->H->M @L18,41"
-          },
-          {
-            "pos": 3,
-            "code": "NOR",
-            "gap_s": 21.21,
-            "strategy": "M->H->M @L19,40"
-          },
-          {
-            "pos": 4,
-            "code": "VER",
-            "gap_s": 29.88,
-            "strategy": "M->H->H @L16,38"
-          },
-          {
-            "pos": 5,
-            "code": "PIA",
-            "gap_s": 54.7,
-            "strategy": "H->M->M @L19,38"
-          },
-          {
-            "pos": 6,
-            "code": "HAD",
-            "gap_s": 62.81,
-            "strategy": "M->H->H @L15,38"
-          }
-        ]
-      },
-      {
-        "sim_id": 4,
-        "safety_car": false,
-        "winner": "RUS",
-        "order": [
-          {
-            "pos": 1,
-            "code": "RUS",
-            "gap_s": 0.0,
-            "strategy": "M->H->H @L15,38"
-          },
-          {
-            "pos": 2,
-            "code": "ANT",
-            "gap_s": 14.16,
-            "strategy": "M->H->H @L18,38"
-          },
-          {
-            "pos": 3,
-            "code": "HAD",
-            "gap_s": 39.09,
-            "strategy": "H->M->H @L20,35"
-          },
-          {
-            "pos": 4,
-            "code": "PIA",
-            "gap_s": 40.68,
-            "strategy": "M->H->M @L17,39"
-          },
-          {
-            "pos": 5,
-            "code": "VER",
-            "gap_s": 41.79,
-            "strategy": "H->M->H @L17,39"
-          },
-          {
-            "pos": 6,
-            "code": "NOR",
-            "gap_s": 49.62,
-            "strategy": "M->M->H @L16,34"
-          }
-        ]
-      },
-      {
-        "sim_id": 5,
-        "safety_car": true,
-        "winner": "ANT",
-        "order": [
-          {
-            "pos": 1,
-            "code": "ANT",
-            "gap_s": 0.0,
-            "strategy": "H->H->M @L18,38"
-          },
-          {
-            "pos": 2,
-            "code": "RUS",
-            "gap_s": 3.8,
-            "strategy": "M->H->H @L16,37"
-          },
-          {
-            "pos": 3,
-            "code": "VER",
-            "gap_s": 5.82,
-            "strategy": "M->H->H @L16,36"
-          },
-          {
-            "pos": 4,
-            "code": "NOR",
-            "gap_s": 17.99,
-            "strategy": "M->M->H @L18,34"
-          },
-          {
-            "pos": 5,
-            "code": "HAD",
-            "gap_s": 20.02,
-            "strategy": "H->H->M @L17,41"
-          },
-          {
-            "pos": 6,
-            "code": "PIA",
-            "gap_s": 31.84,
-            "strategy": "H->M->M @L20,37"
-          }
-        ]
       }
     ]
   }

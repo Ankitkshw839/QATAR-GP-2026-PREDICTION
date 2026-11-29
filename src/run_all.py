@@ -12,7 +12,7 @@ SIM_RESULTS_PATH = ROOT_DIR / "data" / "qatar_2026_simulation_results.json"
 JS_BUNDLE_PATH = ROOT_DIR / "data" / "simulation_data.js"
 
 
-def main(force_refresh: bool = False, n_sims: int = 20000) -> None:
+def main(force_refresh: bool = False, n_sims: int = 2000000) -> None:
     summary = build_telemetry_summary(force_refresh=force_refresh)
     models = build_driver_models(summary)
     sim_out = run_coupled_monte_carlo(models, n_sims=n_sims)
@@ -26,4 +26,4 @@ def main(force_refresh: bool = False, n_sims: int = 20000) -> None:
 
 
 if __name__ == "__main__":
-    main(force_refresh=False, n_sims=20000)
+    main(force_refresh=False, n_sims=2000000)

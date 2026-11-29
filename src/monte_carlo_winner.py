@@ -1,7 +1,8 @@
-"""Coupled 6-car 57-lap Monte Carlo race winner simulator for the 2026 Qatar GP."""
+"""Vectorized coupled 6-car 57-lap Monte Carlo race winner simulator for the 2026 Qatar GP."""
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -16,11 +17,11 @@ RESULTS_DIR = ROOT_DIR / "results"
 
 COMPOUND_OFFSET = {"SOFT": -0.35, "MEDIUM": 0.00, "HARD": 0.26}
 COMPOUND_DEG = {
-    # (linear_s_per_lap, quad_coeff, cliff_age) calibrated for Lusail 2026 C1/C2/C3
     "HARD": (0.046, 0.0012, 24.0),
     "MEDIUM": (0.078, 0.0028, 17.0),
     "SOFT": (0.145, 0.0085, 10.0),
 }
+COMP_TO_ID = {"HARD": 0, "MEDIUM": 1, "SOFT": 2}
 
 
 @dataclass
@@ -50,7 +51,6 @@ def build_driver_models(summary: dict[str, Any]) -> list[DriverModel]:
     min_quali = min(d["quali"]["q3_s"] for d in raw)
     min_fp3 = min(d["practice"]["fp3_best_s"] for d in raw)
 
-    # Lusail baseline clean-air fuel-corrected lap anchor (s)
     lusail_anchor = 83.25
     models: list[DriverModel] = []
 
@@ -61,27 +61,19 @@ def build_driver_models(summary: dict[str, Any]) -> list[DriverModel]:
         q_delta = d["quali"]["q3_s"] - min_quali
         fp3_delta = d["practice"]["fp3_best_s"] - min_fp3
 
-        # Synthesized race pace delta (weights: 30% FP2 long run, 25% 2026 season pace, 35% Quali, 10% FP3)
-        # Shrink raw practice/season gap by 0.72 to account for unknown FP2 fuel-load offsets
         raw_delta = 0.30 * lr_delta + 0.25 * sea_delta + 0.35 * q_delta + 0.10 * fp3_delta
         rel_race_delta = 0.72 * raw_delta
 
-        # Tyre management multiplier derived from FP2 degradation slope (bounded 0.90 - 1.12)
         slope = float(d["practice"]["fp2_long_run_deg_slope_s_per_lap"])
         tyre_mgmt = float(np.clip(0.93 + 0.50 * max(slope, 0.0), 0.90, 1.12))
 
-        # Top speed overtake edge (324 km/h McLaren vs 319 km/h Red Bull)
         vmax = float(d["quali"]["max_speed_kmh"])
         speed_bonus = float(np.clip((vmax - 321.0) * 0.03, -0.10, 0.12))
 
-        # Conservative race DNF risk (shrink 2026 empirical rate toward 4.5% prior)
         emp_dnf = float(d["season_2026"].get("dnf_rate", 0.05))
         dnf_prob = float(np.clip(0.30 * emp_dnf + 0.70 * 0.045, 0.030, 0.070))
-
-        # Pace consistency (lower std = cleaner execution)
         pace_std = 0.25 if code in ("ANT", "VER", "RUS") else 0.28
 
-        # Valid 2-stop strategies respecting 27-lap cap and actual fresh Hard availability
         if d["fresh_hard_sets_remaining"] >= 2:
             strat_opts = [
                 (("MEDIUM", "HARD", "HARD"), (17, 37)),
@@ -89,7 +81,6 @@ def build_driver_models(summary: dict[str, Any]) -> list[DriverModel]:
                 (("HARD", "HARD", "MEDIUM"), (19, 39)),
             ]
         else:
-            # McLaren used 1 Hard set in practice -> rely on 1 fresh Hard + 2 Mediums
             strat_opts = [
                 (("MEDIUM", "HARD", "MEDIUM"), (17, 40)),
                 (("HARD", "MEDIUM", "MEDIUM"), (21, 39)),
@@ -118,283 +109,321 @@ def build_driver_models(summary: dict[str, Any]) -> list[DriverModel]:
     return sorted(models, key=lambda m: m.grid_pos)
 
 
-def _deg_penalty(comp: str, age: int, temp_factor: float, mgmt_factor: float) -> float:
-    lin, quad, cliff = COMPOUND_DEG[comp]
-    excess = max(0.0, float(age) - cliff)
-    return temp_factor * mgmt_factor * (lin * age + quad * (excess ** 2))
+def _precompute_deg_table(models: list[DriverModel], max_age: int = 35) -> np.ndarray:
+    """Return degradation table of shape (n_drv, 3, max_age+1) without temp factor."""
+    n_drv = len(models)
+    table = np.zeros((n_drv, 3, max_age + 1), dtype=np.float64)
+    ages = np.arange(max_age + 1, dtype=np.float64)
+    for i, m in enumerate(models):
+        for comp, cid in COMP_TO_ID.items():
+            lin, quad, cliff = COMPOUND_DEG[comp]
+            excess = np.maximum(0.0, ages - cliff)
+            table[i, cid, :] = m.tyre_mgmt_factor * (lin * ages + quad * (excess ** 2))
+    return table
 
 
 def run_coupled_monte_carlo(
     models: list[DriverModel],
-    n_sims: int = 20000,
+    n_sims: int = 2000000,
+    batch_size: int = 100000,
     seed: int = 20261129,
     sc_prob: float = 0.72,
     vsc_prob: float = 0.22,
     track_temp_mean: float = 27.0,
 ) -> dict[str, Any]:
-    """Run coupled 6-car 57-lap Monte Carlo simulation and return full probabilities & convergence."""
+    """Run vectorized coupled 6-car 57-lap Monte Carlo simulation across n_sims races."""
+    t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
     n_drv = len(models)
     total_laps = 57
     max_stint = 27
 
-    wins = np.zeros(n_drv, dtype=int)
-    podiums = np.zeros(n_drv, dtype=int)
-    dnfs = np.zeros(n_drv, dtype=int)
-    pos_counts = np.zeros((n_drv, n_drv), dtype=int)
-    finish_times_sum = np.zeros(n_drv, dtype=float)
-    finish_counts = np.zeros(n_drv, dtype=int)
+    deg_table = _precompute_deg_table(models, max_age=35)
+    comp_offset_arr = np.array([COMPOUND_OFFSET["HARD"], COMPOUND_OFFSET["MEDIUM"], COMPOUND_OFFSET["SOFT"]], dtype=np.float64)
 
-    # Track scenarios (SC vs Clean) and convergence checkpoints
-    sc_wins = np.zeros(n_drv, dtype=int)
-    clean_wins = np.zeros(n_drv, dtype=int)
+    base_pace_arr = np.array([m.base_race_pace_s for m in models], dtype=np.float64)
+    pace_std_arr = np.array([m.pace_std_s for m in models], dtype=np.float64)
+    grid_init_arr = np.array([(m.grid_pos - 1) * 0.34 for m in models], dtype=np.float64)
+    margin_needed_arr = np.array([0.50 - m.speed_bonus_s for m in models], dtype=np.float64)
+    dnf_prob_arr = np.array([m.dnf_prob for m in models], dtype=np.float64)
+
+    # Teammate pairs (Mercedes: 0,1 | McLaren: 2,3 | Red Bull: 4,5)
+    team_names = [m.team for m in models]
+    unique_teams = list(dict.fromkeys(team_names))
+    team_id_arr = np.array([unique_teams.index(t) for t in team_names], dtype=np.int32)
+
+    # Strategy options encoded as (n_drv, 3_opts, 3_stints) and (n_drv, 3_opts, 2_pits)
+    strat_comps = np.zeros((n_drv, 3, 3), dtype=np.int32)
+    strat_pits = np.zeros((n_drv, 3, 2), dtype=np.int32)
+    for i, m in enumerate(models):
+        for o_idx, (comps, (p1, p2)) in enumerate(m.strategy_options):
+            strat_comps[i, o_idx, :] = [COMP_TO_ID[c] for c in comps]
+            strat_pits[i, o_idx, :] = [p1, p2]
+
+    wins = np.zeros(n_drv, dtype=np.int64)
+    podiums = np.zeros(n_drv, dtype=np.int64)
+    dnfs = np.zeros(n_drv, dtype=np.int64)
+    pos_counts = np.zeros((n_drv, n_drv), dtype=np.int64)
+    finish_times_sum = np.zeros(n_drv, dtype=np.float64)
+    finish_counts = np.zeros(n_drv, dtype=np.int64)
+    sc_wins = np.zeros(n_drv, dtype=np.int64)
+    clean_wins = np.zeros(n_drv, dtype=np.int64)
     sc_races = 0
     clean_races = 0
 
-    convergence_checkpoints = [500, 1000, 2500, 5000, 10000, 15000, n_sims]
+    win_margins_sample: list[float] = []
     convergence_history = []
+    if n_sims >= 1000000:
+        checkpoints = [1000, 10000, 50000, 250000, 1000000, n_sims]
+    else:
+        checkpoints = [500, 1000, 2500, 5000, 10000, n_sims]
+    checkpoints = sorted(set(c for c in checkpoints if c <= n_sims))
+    cp_idx = 0
 
-    sample_race_gaps: list[dict[str, Any]] = []
-    win_margins_s: list[float] = []
-    strategy_win_counts: dict[str, int] = {}
-
-    # Pre-sample arrays for speed
     green_pit_mean = 26.99
     sc_pit_mean = 12.95
     vsc_pit_mean = 17.54
 
-    for sim in range(1, n_sims + 1):
-        # Weather & track temp for this race
-        track_temp = float(rng.normal(track_temp_mean, 1.6))
-        temp_factor = float(np.clip(1.0 + 0.012 * (track_temp - 28.0), 0.86, 1.30))
+    sims_done = 0
+    while sims_done < n_sims:
+        B = min(batch_size, n_sims - sims_done)
 
-        # Safety Car / VSC occurrence
-        sc_laps = np.zeros(total_laps + 1, dtype=bool)
-        vsc_laps = np.zeros(total_laps + 1, dtype=bool)
-        u_sc = rng.random()
-        has_sc = False
-        if u_sc < sc_prob:
-            has_sc = True
-            sc_races += 1
-            s_lap = int(rng.integers(3, 50))
-            dur = int(rng.integers(3, 6))
-            sc_laps[s_lap : min(total_laps + 1, s_lap + dur)] = True
-            # ~35% chance of a second late SC at Lusail
-            if rng.random() < 0.30 and s_lap < 35:
-                s2 = int(rng.integers(s_lap + 8, 52))
-                sc_laps[s2 : min(total_laps + 1, s2 + int(rng.integers(3, 5)))] = True
-        else:
-            clean_races += 1
-            if rng.random() < vsc_prob:
-                v_lap = int(rng.integers(5, 52))
-                vsc_laps[v_lap : min(total_laps + 1, v_lap + int(rng.integers(2, 4)))] = True
+        # Weather & temp factor (B,)
+        track_temp = rng.normal(track_temp_mean, 1.6, size=B)
+        temp_factor = np.clip(1.0 + 0.012 * (track_temp - 28.0), 0.86, 1.30)
 
-        # Driver race-day form jitter (reflects unknown race setup/fuel-load uncertainty)
-        race_jitter = rng.normal(0.0, 0.25, size=n_drv)
-        dnf_lap = np.full(n_drv, 999, dtype=int)
-        for i, m in enumerate(models):
-            if rng.random() < m.dnf_prob:
-                dnf_lap[i] = int(rng.integers(1, total_laps + 1))
+        # Safety Car & VSC masks (B, 58)
+        sc_laps = np.zeros((B, total_laps + 1), dtype=bool)
+        vsc_laps = np.zeros((B, total_laps + 1), dtype=bool)
+        u_sc = rng.random(size=B)
+        has_sc = u_sc < sc_prob
+        sc_races += int(has_sc.sum())
+        clean_races += int((~has_sc).sum())
 
-        # Assign strategy + ±2 lap pit window variation (always obeying <=27 stint cap)
-        plans = []
-        plan_labels = []
-        for i, m in enumerate(models):
-            idx = int(rng.integers(0, len(m.strategy_options)))
-            comps, (p1_base, p2_base) = m.strategy_options[idx]
-            p1 = int(np.clip(p1_base + rng.integers(-2, 3), 12, 26))
-            p2 = int(np.clip(p2_base + rng.integers(-2, 3), p1 + 12, min(p1 + 27, 50)))
-            if total_laps - p2 > max_stint:
-                p2 = total_laps - max_stint
-            plans.append((list(comps), [p1, p2]))
-            plan_labels.append(f"{comps[0][0]}->{comps[1][0]}->{comps[2][0]} @L{p1},{p2}")
+        # Populate SC laps vectorized via boolean indexing
+        sc_indices = np.flatnonzero(has_sc)
+        if len(sc_indices) > 0:
+            s_lap = rng.integers(3, 50, size=len(sc_indices))
+            dur = rng.integers(3, 6, size=len(sc_indices))
+            for k in range(5):
+                mask_k = k < dur
+                rows = sc_indices[mask_k]
+                cols = np.minimum(total_laps, s_lap[mask_k] + k)
+                sc_laps[rows, cols] = True
+            # 30% chance of 2nd SC if s_lap < 35
+            sec_mask = (rng.random(size=len(sc_indices)) < 0.30) & (s_lap < 35)
+            sec_rows = sc_indices[sec_mask]
+            if len(sec_rows) > 0:
+                s2 = rng.integers(s_lap[sec_mask] + 8, 52)
+                dur2 = rng.integers(3, 5, size=len(sec_rows))
+                for k in range(4):
+                    mk = k < dur2
+                    sc_laps[sec_rows[mk], np.minimum(total_laps, s2[mk] + k)] = True
 
-        # Initialize race state at Lap 0 -> Lap 1 Turn 1
-        cum_time = np.array([(m.grid_pos - 1) * 0.34 for m in models], dtype=float)
-        # Turn 1 launch variance (stronger for P2/P3/P6 aggression)
-        launch_delta = rng.normal(0.0, 0.42, size=n_drv)
-        cum_time += launch_delta
+        clean_indices = np.flatnonzero(~has_sc)
+        if len(clean_indices) > 0:
+            has_vsc = rng.random(size=len(clean_indices)) < vsc_prob
+            vsc_rows = clean_indices[has_vsc]
+            if len(vsc_rows) > 0:
+                v_lap = rng.integers(5, 52, size=len(vsc_rows))
+                dur_v = rng.integers(2, 4, size=len(vsc_rows))
+                for k in range(3):
+                    mk = k < dur_v
+                    vsc_laps[vsc_rows[mk], np.minimum(total_laps, v_lap[mk] + k)] = True
 
-        stint_idx = np.zeros(n_drv, dtype=int)
-        tyre_age = np.zeros(n_drv, dtype=int)
-        stops_done = np.zeros(n_drv, dtype=int)
-        alive = np.ones(n_drv, dtype=bool)
-        pitted_this_lap = np.zeros(n_drv, dtype=bool)
+        # Driver jitter & DNF laps (B, n_drv)
+        race_jitter = rng.normal(0.0, 0.25, size=(B, n_drv))
+        dnf_lap = np.full((B, n_drv), 999, dtype=np.int32)
+        u_dnf = rng.random(size=(B, n_drv))
+        is_dnf_mask = u_dnf < dnf_prob_arr[None, :]
+        dnf_lap[is_dnf_mask] = rng.integers(1, total_laps + 1, size=int(is_dnf_mask.sum()))
+
+        # Strategy selection (B, n_drv)
+        opt_choice = rng.integers(0, 3, size=(B, n_drv))
+        drv_idx_grid = np.arange(n_drv)[None, :]
+        plan_comps = strat_comps[drv_idx_grid, opt_choice, :]  # (B, n_drv, 3)
+        base_p = strat_pits[drv_idx_grid, opt_choice, :]        # (B, n_drv, 2)
+        p1 = np.clip(base_p[:, :, 0] + rng.integers(-2, 3, size=(B, n_drv)), 12, 26)
+        p2 = np.clip(base_p[:, :, 1] + rng.integers(-2, 3, size=(B, n_drv)), p1 + 12, np.minimum(p1 + 27, 50))
+        p2 = np.minimum(p2, total_laps - max_stint)
+
+        cum_time = grid_init_arr[None, :] + rng.normal(0.0, 0.42, size=(B, n_drv))
+        stint_idx = np.zeros((B, n_drv), dtype=np.int32)
+        tyre_age = np.zeros((B, n_drv), dtype=np.int32)
+        stops_done = np.zeros((B, n_drv), dtype=np.int32)
+        alive = np.ones((B, n_drv), dtype=bool)
+        row_arange = np.arange(B)
 
         for lap in range(1, total_laps + 1):
-            pitted_this_lap[:] = False
-            is_sc = bool(sc_laps[lap])
-            is_vsc = bool(vsc_laps[lap])
+            is_sc = sc_laps[:, lap]      # (B,)
+            is_vsc = vsc_laps[:, lap]    # (B,)
+            is_caution = is_sc | is_vsc
 
-            # Check DNF
-            for i in range(n_drv):
-                if alive[i] and lap >= dnf_lap[i]:
-                    alive[i] = False
+            # DNF update
+            alive &= (lap < dnf_lap)
 
-            # Current track order among alive drivers before this lap
-            alive_idx = [i for i in range(n_drv) if alive[i]]
-            order = sorted(alive_idx, key=lambda idx: cum_time[idx])
-            gap_ahead = {}
-            car_ahead = {}
-            for rank, idx in enumerate(order):
-                if rank == 0:
-                    gap_ahead[idx] = 999.0
-                    car_ahead[idx] = None
-                else:
-                    prev = order[rank - 1]
-                    gap_ahead[idx] = cum_time[idx] - cum_time[prev]
-                    car_ahead[idx] = prev
+            # Sort cars by cum_time (dead cars pushed to end via +1e12)
+            sort_keys = np.where(alive, cum_time, 1e12)
+            order = np.argsort(sort_keys, axis=1)  # (B, n_drv)
+            ordered_times = np.take_along_axis(cum_time, order, axis=1)
+            gap_ahead_ord = np.full((B, n_drv), 999.0, dtype=np.float64)
+            gap_ahead_ord[:, 1:] = ordered_times[:, 1:] - ordered_times[:, :-1]
 
-            # Decide pit stops on this lap (planned OR opportunistic SC/VSC within 5 laps of window)
-            team_pit_counts: dict[str, int] = {}
-            for i in order:
-                if stops_done[i] >= 2:
-                    # Safety cap check
-                    if tyre_age[i] >= max_stint:
-                        pass
-                    else:
-                        continue
-                planned_laps = plans[i][1]
-                next_plan = planned_laps[stops_done[i]] if stops_done[i] < 2 else 999
-                must_pit_cap = tyre_age[i] >= max_stint - 1
-                planned_hit = lap >= next_plan
-                opportunistic_sc = (is_sc or is_vsc) and (next_plan - lap <= 5) and (lap >= 10) and (total_laps - lap <= (2 - stops_done[i]) * max_stint)
+            # Map gap_ahead back to driver index
+            gap_ahead = np.empty((B, n_drv), dtype=np.float64)
+            gap_ahead[row_arange[:, None], order] = gap_ahead_ord
 
-                if must_pit_cap or planned_hit or opportunistic_sc:
-                    pitted_this_lap[i] = True
-                    stops_done[i] += 1
-                    stint_idx[i] = min(stint_idx[i] + 1, 2)
-                    tyre_age[i] = 0
-                    tname = models[i].team
-                    team_pit_counts[tname] = team_pit_counts.get(tname, 0) + 1
+            # Planned pit lap
+            next_plan = np.where(stops_done == 0, p1, np.where(stops_done == 1, p2, 999))
+            can_pit = alive & (stops_done < 2)
+            must_pit_cap = tyre_age >= (max_stint - 1)
+            planned_hit = lap >= next_plan
+            opp_sc = is_caution[:, None] & ((next_plan - lap) <= 5) & (lap >= 10) & ((total_laps - lap) <= (2 - stops_done) * max_stint)
+            pitted = can_pit & (must_pit_cap | planned_hit | opp_sc)
 
-            # Simulate lap time for each alive driver
+            # Update stints for pitted cars
+            stops_done = np.where(pitted, stops_done + 1, stops_done)
+            stint_idx = np.where(pitted, np.minimum(stint_idx + 1, 2), stint_idx)
+            tyre_age = np.where(pitted, 0, tyre_age)
+
+            # Active compound ID (B, n_drv)
+            comp_id = np.take_along_axis(plan_comps, stint_idx[:, :, None], axis=2)[:, :, 0]
+            age_clamped = np.minimum(tyre_age, 35)
+            deg_s = temp_factor[:, None] * deg_table[drv_idx_grid, comp_id, age_clamped]
+
+            lap_noise = rng.normal(0.0, 1.0, size=(B, n_drv)) * pace_std_arr[None, :]
             fuel_pen = 0.055 * (total_laps - lap)
-            new_times = cum_time.copy()
-            for rank, i in enumerate(order):
-                m = models[i]
-                comp = plans[i][0][stint_idx[i]]
-                deg_s = _deg_penalty(comp, int(tyre_age[i]), temp_factor, m.tyre_mgmt_factor)
-                lap_noise = float(rng.normal(0.0, m.pace_std_s))
-                base_lap = (
-                    m.base_race_pace_s
-                    + race_jitter[i]
-                    + COMPOUND_OFFSET[comp]
-                    + deg_s
-                    + fuel_pen
-                    + (3.8 if lap == 1 else 0.0)
-                )
+            base_lap = (
+                base_pace_arr[None, :]
+                + race_jitter
+                + comp_offset_arr[comp_id]
+                + deg_s
+                + fuel_pen
+                + (3.8 if lap == 1 else 0.0)
+            )
 
-                if is_sc:
-                    lap_t = base_lap * 1.38
-                elif is_vsc:
-                    lap_t = base_lap * 1.24 + 0.5 * lap_noise
-                else:
-                    lap_t = base_lap + lap_noise
-                    # Coupled dirty air & overtaking logic at Lusail
-                    ahead_idx = car_ahead[i]
-                    if ahead_idx is not None and not pitted_this_lap[ahead_idx] and not pitted_this_lap[i]:
-                        if gap_ahead[i] < 1.35:
-                            # Dirty air drag/aero loss
-                            lap_t += 0.28
-                            proposed_time = cum_time[i] + lap_t
-                            ahead_proposed = new_times[ahead_idx]
-                            # Overtake requires overcoming Lusail difficulty (~0.52s margin - speed bonus)
-                            margin_needed = 0.50 - m.speed_bonus_s
-                            if proposed_time < ahead_proposed - margin_needed:
-                                # Overtake succeeds (slight battle time loss)
-                                lap_t += 0.25
-                            elif proposed_time < ahead_proposed + 0.35:
-                                # Held up behind car ahead
-                                lap_t = max(lap_t, (ahead_proposed + 0.36) - cum_time[i])
+            lap_t = np.where(
+                is_sc[:, None],
+                base_lap * 1.38,
+                np.where(is_vsc[:, None], base_lap * 1.24 + 0.5 * lap_noise, base_lap + lap_noise),
+            )
 
-                # Pit stop loss
-                if pitted_this_lap[i]:
-                    if is_sc:
-                        pit_loss = float(rng.normal(sc_pit_mean, 0.75))
-                    elif is_vsc:
-                        pit_loss = float(rng.normal(vsc_pit_mean, 0.85))
-                    else:
-                        pit_loss = float(rng.normal(green_pit_mean, 0.95))
-                    # Double stack delay if teammate also pitted same lap
-                    if team_pit_counts.get(m.team, 0) > 1 and rank > 0:
-                        pit_loss += float(rng.uniform(1.8, 3.2))
-                    lap_t += max(9.5, pit_loss)
+            # Coupled dirty air & overtaking on green-flag laps (sequential across track ranks 1..5)
+            green = ~is_caution
+            if np.any(green):
+                ord_pitted = np.take_along_axis(pitted, order, axis=1)
+                ord_alive = np.take_along_axis(alive, order, axis=1)
+                ord_cum = np.take_along_axis(cum_time, order, axis=1)
+                ord_lapt = np.take_along_axis(lap_t, order, axis=1)
+                ord_margin = margin_needed_arr[order]
 
-                new_times[i] = cum_time[i] + lap_t
-                tyre_age[i] += 1
+                # Track proposed times rank by rank (only 5 iterations!)
+                ord_prop = ord_cum + ord_lapt
+                for r in range(1, n_drv):
+                    # Check if car at rank r is green, alive, not pitting, car ahead not pitting, and gap < 1.35
+                    active_r = green & ord_alive[:, r] & (~ord_pitted[:, r]) & (~ord_pitted[:, r - 1]) & (gap_ahead_ord[:, r] < 1.35)
+                    if not np.any(active_r):
+                        continue
+                    # Dirty air penalty +0.28s
+                    prop_dirty = ord_prop[:, r] + 0.28
+                    ahead_t = ord_prop[:, r - 1]
+                    overtake_ok = prop_dirty < (ahead_t - ord_margin[:, r])
+                    # If overtake succeeds: +0.25s battle cost; else held up at ahead_t + 0.36s
+                    new_prop_r = np.where(
+                        overtake_ok,
+                        prop_dirty + 0.25,
+                        np.maximum(prop_dirty, ahead_t + 0.36),
+                    )
+                    ord_prop[:, r] = np.where(active_r, new_prop_r, ord_prop[:, r])
 
-            # Under SC, pack gaps compress toward ~0.6s spacing
-            if is_sc and lap < total_laps:
-                sc_order = sorted([i for i in range(n_drv) if alive[i]], key=lambda idx: new_times[idx])
-                if sc_order:
-                    lead_t = new_times[sc_order[0]]
-                    for r_idx, drv_i in enumerate(sc_order):
-                        target_t = lead_t + r_idx * 0.65
-                        if new_times[drv_i] > target_t:
-                            new_times[drv_i] = 0.35 * new_times[drv_i] + 0.65 * target_t
+                # Map updated green lap_t back
+                updated_lapt_ord = ord_prop - ord_cum
+                lap_t_green_mapped = np.empty_like(lap_t)
+                lap_t_green_mapped[row_arange[:, None], order] = updated_lapt_ord
+                lap_t = np.where(green[:, None], lap_t_green_mapped, lap_t)
 
-            cum_time = new_times
+            # Pit stop time loss & teammate double-stack
+            if np.any(pitted):
+                pit_mean = np.where(is_sc[:, None], sc_pit_mean, np.where(is_vsc[:, None], vsc_pit_mean, green_pit_mean))
+                pit_std = np.where(is_sc[:, None], 0.75, np.where(is_vsc[:, None], 0.85, 0.95))
+                pit_loss = np.maximum(9.5, pit_mean + rng.normal(0.0, 1.0, size=(B, n_drv)) * pit_std)
 
-        # Final race classification
-        alive_final = sorted([i for i in range(n_drv) if alive[i]], key=lambda idx: cum_time[idx])
-        dnf_final = sorted([i for i in range(n_drv) if not alive[i]], key=lambda idx: -dnf_lap[idx])
-        final_order = alive_final + dnf_final
+                # Double-stack check: teams are pairs (0,1), (2,3), (4,5)
+                for a, b in ((0, 1), (2, 3), (4, 5)):
+                    both = pitted[:, a] & pitted[:, b]
+                    if np.any(both):
+                        b_behind = cum_time[:, b] > cum_time[:, a]
+                        ds_pen = rng.uniform(1.8, 3.2, size=B)
+                        pit_loss[:, b] += np.where(both & b_behind, ds_pen, 0.0)
+                        pit_loss[:, a] += np.where(both & (~b_behind), ds_pen, 0.0)
 
-        for finish_pos, drv_i in enumerate(final_order):
-            pos_counts[drv_i, finish_pos] += 1
-            if not alive[drv_i]:
-                dnfs[drv_i] += 1
-            else:
-                finish_times_sum[drv_i] += cum_time[drv_i]
-                finish_counts[drv_i] += 1
-            if finish_pos == 0 and alive[drv_i]:
-                wins[drv_i] += 1
-                if has_sc:
-                    sc_wins[drv_i] += 1
-                else:
-                    clean_wins[drv_i] += 1
-                s_key = plan_labels[drv_i].split(" @")[0]
-                strategy_win_counts[s_key] = strategy_win_counts.get(s_key, 0) + 1
-            if finish_pos < 3 and alive[drv_i]:
-                podiums[drv_i] += 1
+                lap_t = np.where(pitted, lap_t + pit_loss, lap_t)
 
-        if len(alive_final) >= 2:
-            win_margins_s.append(float(cum_time[alive_final[1]] - cum_time[alive_final[0]]))
+            cum_time = np.where(alive, cum_time + lap_t, cum_time)
+            tyre_age = np.where(alive, tyre_age + 1, tyre_age)
 
-        if sim == 1 or sim in convergence_checkpoints:
-            if sim in convergence_checkpoints:
-                probs = {models[i].code: round(100.0 * wins[i] / sim, 2) for i in range(n_drv)}
-                convergence_history.append({"n_sims": sim, "win_probs": probs})
+            # Safety car pack compression
+            if lap < total_laps and np.any(is_sc):
+                sc_sort_keys = np.where(alive, cum_time, 1e12)
+                sc_ord = np.argsort(sc_sort_keys, axis=1)
+                sc_ord_t = np.take_along_axis(cum_time, sc_ord, axis=1)
+                lead_t = sc_ord_t[:, 0:1]
+                targets = lead_t + np.arange(n_drv)[None, :] * 0.65
+                compressed_ord = np.where(sc_ord_t > targets, 0.35 * sc_ord_t + 0.65 * targets, sc_ord_t)
+                compressed = np.empty_like(cum_time)
+                compressed[row_arange[:, None], sc_ord] = compressed_ord
+                cum_time = np.where(is_sc[:, None] & alive, compressed, cum_time)
 
-        if sim <= 5:
-            lead_t = cum_time[final_order[0]]
-            sample_race_gaps.append({
-                "sim_id": sim,
-                "safety_car": has_sc,
-                "winner": models[final_order[0]].code,
-                "order": [
-                    {
-                        "pos": p + 1,
-                        "code": models[idx].code,
-                        "gap_s": round(float(cum_time[idx] - lead_t), 2) if alive[idx] else "DNF",
-                        "strategy": plan_labels[idx],
-                    }
-                    for p, idx in enumerate(final_order)
-                ],
-            })
+        # Final classification for batch B
+        final_keys = np.where(alive, cum_time, 1e12 - dnf_lap)
+        final_order = np.argsort(final_keys, axis=1)  # (B, n_drv)
 
-    # Compile driver prediction summary
+        # Accumulate position counts
+        for pos in range(n_drv):
+            drv_at_pos = final_order[:, pos]
+            np.add.at(pos_counts[:, pos], drv_at_pos, 1)
+
+        winners = final_order[:, 0]
+        winner_alive = alive[row_arange, winners]
+        valid_winners = winners[winner_alive]
+        np.add.at(wins, valid_winners, 1)
+        np.add.at(sc_wins, winners[winner_alive & has_sc], 1)
+        np.add.at(clean_wins, winners[winner_alive & (~has_sc)], 1)
+
+        for pos in range(3):
+            p_drv = final_order[:, pos]
+            p_alive = alive[row_arange, p_drv]
+            np.add.at(podiums, p_drv[p_alive], 1)
+
+        dnfs += (~alive).sum(axis=0)
+        finish_times_sum += np.where(alive, cum_time, 0.0).sum(axis=0)
+        finish_counts += alive.sum(axis=0)
+
+        # Sample win margins for median/mean calculation
+        if len(win_margins_sample) < 50000:
+            ord_final_t = np.take_along_axis(cum_time, final_order, axis=1)
+            both_alive = alive[row_arange, final_order[:, 0]] & alive[row_arange, final_order[:, 1]]
+            margins = (ord_final_t[both_alive, 1] - ord_final_t[both_alive, 0])[:5000]
+            win_margins_sample.extend(margins.tolist())
+
+        sims_done += B
+        while cp_idx < len(checkpoints) and sims_done >= checkpoints[cp_idx]:
+            probs = {models[i].code: round(100.0 * int(wins[i]) / sims_done, 3) for i in range(n_drv)}
+            convergence_history.append({"n_sims": sims_done, "win_probs": probs})
+            cp_idx += 1
+
+    elapsed_s = time.perf_counter() - t0
+
     predictions = []
     for i, m in enumerate(models):
-        win_p = 100.0 * wins[i] / n_sims
-        pod_p = 100.0 * podiums[i] / n_sims
-        dnf_p = 100.0 * dnfs[i] / n_sims
-        avg_fin = sum((p + 1) * pos_counts[i, p] for p in range(n_drv)) / n_sims
-        avg_time_min = (finish_times_sum[i] / max(finish_counts[i], 1)) / 60.0
-        sc_win_p = 100.0 * sc_wins[i] / max(sc_races, 1)
-        clean_win_p = 100.0 * clean_wins[i] / max(clean_races, 1)
-        se_pct = 100.0 * np.sqrt((wins[i] / n_sims) * (1.0 - wins[i] / n_sims) / n_sims)
+        win_p = 100.0 * int(wins[i]) / n_sims
+        pod_p = 100.0 * int(podiums[i]) / n_sims
+        dnf_p = 100.0 * int(dnfs[i]) / n_sims
+        avg_fin = sum((p + 1) * int(pos_counts[i, p]) for p in range(n_drv)) / n_sims
+        avg_time_min = (float(finish_times_sum[i]) / max(int(finish_counts[i]), 1)) / 60.0
+        sc_win_p = 100.0 * int(sc_wins[i]) / max(sc_races, 1)
+        clean_win_p = 100.0 * int(clean_wins[i]) / max(clean_races, 1)
+        se_pct = 100.0 * np.sqrt((int(wins[i]) / n_sims) * (1.0 - int(wins[i]) / n_sims) / n_sims)
 
         predictions.append({
             "code": m.code,
@@ -407,14 +436,14 @@ def run_coupled_monte_carlo(
             "fp2_lr_s": m.fp2_lr_s,
             "base_race_pace_s": round(m.base_race_pace_s, 3),
             "win_prob_pct": round(win_p, 2),
-            "win_prob_se_pct": round(float(se_pct), 2),
+            "win_prob_se_pct": round(float(se_pct), 3),
             "podium_prob_pct": round(pod_p, 2),
             "dnf_prob_pct": round(dnf_p, 2),
             "expected_finish_pos": round(avg_fin, 2),
             "expected_race_time_min": round(avg_time_min, 2),
             "win_prob_sc_race_pct": round(sc_win_p, 2),
             "win_prob_clean_race_pct": round(clean_win_p, 2),
-            "position_distribution_pct": [round(100.0 * pos_counts[i, p] / n_sims, 2) for p in range(n_drv)],
+            "position_distribution_pct": [round(100.0 * int(pos_counts[i, p]) / n_sims, 2) for p in range(n_drv)],
             "primary_strategy": f"{m.strategy_options[0][0][0]}->{m.strategy_options[0][0][1]}->{m.strategy_options[0][0][2]} @ L{m.strategy_options[0][1][0]},{m.strategy_options[0][1][1]}",
         })
 
@@ -423,6 +452,7 @@ def run_coupled_monte_carlo(
     return {
         "meta": {
             "n_sims": n_sims,
+            "runtime_sec": round(elapsed_s, 2),
             "seed": seed,
             "total_laps": total_laps,
             "max_stint_cap": max_stint,
@@ -430,17 +460,12 @@ def run_coupled_monte_carlo(
             "vsc_prob": vsc_prob,
             "sc_races_simulated": sc_races,
             "clean_races_simulated": clean_races,
-            "median_win_margin_s": round(float(np.median(win_margins_s)), 2) if win_margins_s else 0.0,
-            "mean_win_margin_s": round(float(np.mean(win_margins_s)), 2) if win_margins_s else 0.0,
+            "median_win_margin_s": round(float(np.median(win_margins_sample)), 2) if win_margins_sample else 0.0,
+            "mean_win_margin_s": round(float(np.mean(win_margins_sample)), 2) if win_margins_sample else 0.0,
         },
         "predicted_winner": predictions_sorted[0]["code"],
         "predictions": predictions_sorted,
-        "strategy_win_share_pct": {
-            k: round(100.0 * v / max(sum(strategy_win_counts.values()), 1), 2)
-            for k, v in sorted(strategy_win_counts.items(), key=lambda x: -x[1])
-        },
         "convergence": convergence_history,
-        "sample_races": sample_race_gaps,
     }
 
 
@@ -457,13 +482,12 @@ def save_outputs(summary: dict[str, Any], sim_out: dict[str, Any]) -> None:
     df = pd.DataFrame(sim_out["predictions"])
     df.to_csv(RESULTS_DIR / "winner_predictions.csv", index=False)
 
-    # Markdown report
     top = sim_out["predictions"][0]
     lines = [
         "# 2026 Qatar Grand Prix — Top-6 Monte Carlo Winner Prediction",
         "",
-        f"**Predicted Race Winner:** **{top['full_name']} ({top['code']}, {top['team']})** — **{top['win_prob_pct']:.2f}%** Win Probability (±{top['win_prob_se_pct']:.2f}% SE)",
-        f"- **Simulations Run:** {sim_out['meta']['n_sims']:,} coupled 57-lap races",
+        f"**Predicted Race Winner:** **{top['full_name']} ({top['code']}, {top['team']})** — **{top['win_prob_pct']:.2f}%** Win Probability (±{top['win_prob_se_pct']:.3f}% SE)",
+        f"- **Simulations Run:** {sim_out['meta']['n_sims']:,} coupled 57-lap races in **{sim_out['meta']['runtime_sec']:.2f}s**",
         f"- **Safety Car Prior:** {100 * sim_out['meta']['sc_prob']:.0f}% | **Median Winning Margin:** {sim_out['meta']['median_win_margin_s']:.2f}s",
         "",
         "## Win & Podium Probabilities (Top 6 Qualifiers)",
@@ -481,10 +505,10 @@ def save_outputs(summary: dict[str, Any], sim_out: dict[str, Any]) -> None:
 if __name__ == "__main__":
     summary = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
     models = build_driver_models(summary)
-    sim_out = run_coupled_monte_carlo(models, n_sims=20000)
+    sim_out = run_coupled_monte_carlo(models, n_sims=2000000)
     save_outputs(summary, sim_out)
-    print(f"Predicted Winner: {sim_out['predicted_winner']}")
+    print(f"Completed {sim_out['meta']['n_sims']:,} simulations in {sim_out['meta']['runtime_sec']:.2f}s | Winner: {sim_out['predicted_winner']}")
     for p in sim_out["predictions"]:
         print(
-            f"P{p['grid_pos']} -> {p['code']} ({p['team']:15s}) | Win={p['win_prob_pct']:5.2f}% | Podium={p['podium_prob_pct']:5.1f}% | AvgPos={p['expected_finish_pos']:.2f} | SC_Win={p['win_prob_sc_race_pct']:5.2f}% | Clean_Win={p['win_prob_clean_race_pct']:5.2f}%"
+            f"P{p['grid_pos']} -> {p['code']} ({p['team']:15s}) | Win={p['win_prob_pct']:5.2f}% (±{p['win_prob_se_pct']:.3f}%) | Podium={p['podium_prob_pct']:5.1f}% | AvgPos={p['expected_finish_pos']:.2f} | SC_Win={p['win_prob_sc_race_pct']:5.2f}% | Clean_Win={p['win_prob_clean_race_pct']:5.2f}%"
         )
