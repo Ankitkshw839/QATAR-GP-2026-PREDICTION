@@ -1,0 +1,947 @@
+{
+  "event": {
+    "name": "2026 Formula 1 Qatar Airways Qatar Grand Prix",
+    "circuit": "Lusail International Circuit",
+    "date": "2026-11-29",
+    "race_start_utc": "2026-11-29T16:00:00Z",
+    "total_laps": 57,
+    "lap_length_km": 5.419,
+    "max_stint_laps_cap": 27,
+    "mandatory_min_stops": 2,
+    "compounds": {
+      "HARD": "C1",
+      "MEDIUM": "C2",
+      "SOFT": "C3"
+    }
+  },
+  "weather_by_session": {
+    "FP1": {
+      "track_temp_c": 30.6,
+      "air_temp_c": 26.14,
+      "humidity_pct": 60.2,
+      "wind_speed_ms": 1.49
+    },
+    "FP2": {
+      "track_temp_c": 27.02,
+      "air_temp_c": 24.36,
+      "humidity_pct": 76.3,
+      "wind_speed_ms": 0.53
+    },
+    "FP3": {
+      "track_temp_c": 29.4,
+      "air_temp_c": 25.52,
+      "humidity_pct": 60.4,
+      "wind_speed_ms": 1.25
+    },
+    "Qualifying": {
+      "track_temp_c": 26.29,
+      "air_temp_c": 22.31,
+      "humidity_pct": 64.6,
+      "wind_speed_ms": 1.22
+    }
+  },
+  "telemetry": [
+    {
+      "grid_pos": 1,
+      "driver_number": 63,
+      "code": "RUS",
+      "full_name": "George RUSSELL",
+      "team": "Mercedes",
+      "team_colour": "#00D7B6",
+      "championship_pts": 264,
+      "quali": {
+        "q1_s": 82.557,
+        "q2_s": 82.079,
+        "q3_s": 81.695,
+        "gap_to_pole_s": 0.0,
+        "best_s1": 30.098,
+        "best_s2": 27.514,
+        "best_s3": 24.008,
+        "ideal_lap_s": 81.62,
+        "max_speed_kmh": 320
+      },
+      "practice": {
+        "fp1_pos": 2,
+        "fp1_best_s": 83.724,
+        "fp2_pos": 2,
+        "fp2_best_s": 83.204,
+        "fp3_pos": 2,
+        "fp3_best_s": 82.649,
+        "fp3_best_s1": 30.324,
+        "fp3_best_s2": 27.724,
+        "fp3_best_s3": 24.344,
+        "fp2_long_run_compound": "MEDIUM",
+        "fp2_long_run_laps": [
+          87.645,
+          88.039,
+          88.499,
+          88.206,
+          87.994,
+          88.751,
+          89.985,
+          89.448,
+          91.223,
+          90.429,
+          89.856,
+          88.367,
+          88.728
+        ],
+        "fp2_long_run_median_s": 88.728,
+        "fp2_long_run_deg_slope_s_per_lap": 0.1388
+      },
+      "tyre_usage_before_race": {
+        "HARD": 0,
+        "MEDIUM": 47,
+        "SOFT": 43
+      },
+      "fresh_hard_sets_remaining": 2,
+      "season_2026": {
+        "races": 21,
+        "wins": 3,
+        "podiums": 8,
+        "avg_finish": 5.37,
+        "dnfs": 3,
+        "dnf_rate": 0.1429,
+        "season_points_gp": 230.0,
+        "last5_wins": 0,
+        "last5_podiums": 0,
+        "last5_avg_finish": 6.33,
+        "season_rel_pace_s": -1.057,
+        "season_pace_std_s": 1.751
+      }
+    },
+    {
+      "grid_pos": 2,
+      "driver_number": 12,
+      "code": "ANT",
+      "full_name": "Kimi ANTONELLI",
+      "team": "Mercedes",
+      "team_colour": "#00D7B6",
+      "championship_pts": 402,
+      "quali": {
+        "q1_s": 82.708,
+        "q2_s": 82.373,
+        "q3_s": 81.823,
+        "gap_to_pole_s": 0.128,
+        "best_s1": 30.145,
+        "best_s2": 27.668,
+        "best_s3": 23.963,
+        "ideal_lap_s": 81.776,
+        "max_speed_kmh": 321
+      },
+      "practice": {
+        "fp1_pos": 1,
+        "fp1_best_s": 83.217,
+        "fp2_pos": 1,
+        "fp2_best_s": 83.077,
+        "fp3_pos": 1,
+        "fp3_best_s": 82.4,
+        "fp3_best_s1": 30.256,
+        "fp3_best_s2": 27.935,
+        "fp3_best_s3": 24.209,
+        "fp2_long_run_compound": "MEDIUM",
+        "fp2_long_run_laps": [
+          87.093,
+          87.549,
+          87.581,
+          91.367,
+          87.74,
+          88.482,
+          88.491,
+          88.394,
+          88.408,
+          88.492,
+          88.508,
+          90.224
+        ],
+        "fp2_long_run_median_s": 88.445,
+        "fp2_long_run_deg_slope_s_per_lap": 0.1542
+      },
+      "tyre_usage_before_race": {
+        "HARD": 0,
+        "MEDIUM": 48,
+        "SOFT": 43
+      },
+      "fresh_hard_sets_remaining": 2,
+      "season_2026": {
+        "races": 21,
+        "wins": 9,
+        "podiums": 16,
+        "avg_finish": 3.43,
+        "dnfs": 1,
+        "dnf_rate": 0.0476,
+        "season_points_gp": 371.0,
+        "last5_wins": 0,
+        "last5_podiums": 1,
+        "last5_avg_finish": 4.0,
+        "season_rel_pace_s": -1.506,
+        "season_pace_std_s": 1.496
+      }
+    },
+    {
+      "grid_pos": 3,
+      "driver_number": 1,
+      "code": "NOR",
+      "full_name": "Lando NORRIS",
+      "team": "McLaren",
+      "team_colour": "#F47600",
+      "championship_pts": 264,
+      "quali": {
+        "q1_s": 82.993,
+        "q2_s": 82.54,
+        "q3_s": 82.175,
+        "gap_to_pole_s": 0.48,
+        "best_s1": 30.226,
+        "best_s2": 27.718,
+        "best_s3": 24.227,
+        "ideal_lap_s": 82.171,
+        "max_speed_kmh": 324
+      },
+      "practice": {
+        "fp1_pos": 4,
+        "fp1_best_s": 84.067,
+        "fp2_pos": 3,
+        "fp2_best_s": 83.522,
+        "fp3_pos": 6,
+        "fp3_best_s": 83.268,
+        "fp3_best_s1": 30.508,
+        "fp3_best_s2": 27.977,
+        "fp3_best_s3": 24.783,
+        "fp2_long_run_compound": "MEDIUM",
+        "fp2_long_run_laps": [
+          89.329,
+          88.601,
+          89.927,
+          88.629,
+          88.734,
+          88.953,
+          89.177,
+          89.435,
+          89.856,
+          90.138,
+          88.68,
+          90.184
+        ],
+        "fp2_long_run_median_s": 89.253,
+        "fp2_long_run_deg_slope_s_per_lap": 0.0701
+      },
+      "tyre_usage_before_race": {
+        "HARD": 12,
+        "MEDIUM": 21,
+        "SOFT": 53
+      },
+      "fresh_hard_sets_remaining": 1,
+      "season_2026": {
+        "races": 21,
+        "wins": 3,
+        "podiums": 7,
+        "avg_finish": 4.0,
+        "dnfs": 3,
+        "dnf_rate": 0.1429,
+        "season_points_gp": 231.0,
+        "last5_wins": 1,
+        "last5_podiums": 2,
+        "last5_avg_finish": 2.67,
+        "season_rel_pace_s": -0.975,
+        "season_pace_std_s": 1.887
+      }
+    },
+    {
+      "grid_pos": 4,
+      "driver_number": 81,
+      "code": "PIA",
+      "full_name": "Oscar PIASTRI",
+      "team": "McLaren",
+      "team_colour": "#F47600",
+      "championship_pts": 167,
+      "quali": {
+        "q1_s": 83.165,
+        "q2_s": 82.615,
+        "q3_s": 82.245,
+        "gap_to_pole_s": 0.55,
+        "best_s1": 30.387,
+        "best_s2": 27.714,
+        "best_s3": 24.144,
+        "ideal_lap_s": 82.245,
+        "max_speed_kmh": 323
+      },
+      "practice": {
+        "fp1_pos": 5,
+        "fp1_best_s": 84.077,
+        "fp2_pos": 4,
+        "fp2_best_s": 83.549,
+        "fp3_pos": 7,
+        "fp3_best_s": 83.289,
+        "fp3_best_s1": 30.614,
+        "fp3_best_s2": 27.986,
+        "fp3_best_s3": 24.666,
+        "fp2_long_run_compound": "MEDIUM",
+        "fp2_long_run_laps": [
+          88.5,
+          88.644,
+          88.664,
+          88.605,
+          88.966,
+          89.274,
+          89.45,
+          90.265,
+          89.603,
+          89.883,
+          89.865,
+          90.37,
+          90.309,
+          91.664
+        ],
+        "fp2_long_run_median_s": 89.526,
+        "fp2_long_run_deg_slope_s_per_lap": 0.167
+      },
+      "tyre_usage_before_race": {
+        "HARD": 15,
+        "MEDIUM": 23,
+        "SOFT": 55
+      },
+      "fresh_hard_sets_remaining": 1,
+      "season_2026": {
+        "races": 21,
+        "wins": 0,
+        "podiums": 3,
+        "avg_finish": 6.5,
+        "dnfs": 1,
+        "dnf_rate": 0.0476,
+        "season_points_gp": 146.0,
+        "last5_wins": 0,
+        "last5_podiums": 1,
+        "last5_avg_finish": 7.33,
+        "season_rel_pace_s": -0.716,
+        "season_pace_std_s": 1.793
+      }
+    },
+    {
+      "grid_pos": 5,
+      "driver_number": 6,
+      "code": "HAD",
+      "full_name": "Isack HADJAR",
+      "team": "Red Bull Racing",
+      "team_colour": "#4781D7",
+      "championship_pts": 122,
+      "quali": {
+        "q1_s": 82.858,
+        "q2_s": 82.344,
+        "q3_s": 82.291,
+        "gap_to_pole_s": 0.596,
+        "best_s1": 30.392,
+        "best_s2": 27.597,
+        "best_s3": 24.275,
+        "ideal_lap_s": 82.264,
+        "max_speed_kmh": 319
+      },
+      "practice": {
+        "fp1_pos": 3,
+        "fp1_best_s": 83.878,
+        "fp2_pos": 6,
+        "fp2_best_s": 83.583,
+        "fp3_pos": 4,
+        "fp3_best_s": 83.087,
+        "fp3_best_s1": 30.65,
+        "fp3_best_s2": 27.766,
+        "fp3_best_s3": 24.671,
+        "fp2_long_run_compound": "MEDIUM",
+        "fp2_long_run_laps": [
+          88.894,
+          90.674,
+          88.638,
+          89.083,
+          89.229,
+          89.658,
+          89.699,
+          90.354,
+          89.064,
+          89.186,
+          88.868,
+          89.004,
+          89.345
+        ],
+        "fp2_long_run_median_s": 89.186,
+        "fp2_long_run_deg_slope_s_per_lap": -0.0222
+      },
+      "tyre_usage_before_race": {
+        "HARD": 0,
+        "MEDIUM": 44,
+        "SOFT": 41
+      },
+      "fresh_hard_sets_remaining": 2,
+      "season_2026": {
+        "races": 18,
+        "wins": 0,
+        "podiums": 3,
+        "avg_finish": 6.75,
+        "dnfs": 2,
+        "dnf_rate": 0.1111,
+        "season_points_gp": 122.0,
+        "last5_wins": 0,
+        "last5_podiums": 1,
+        "last5_avg_finish": 9.0,
+        "season_rel_pace_s": -0.575,
+        "season_pace_std_s": 1.824
+      }
+    },
+    {
+      "grid_pos": 6,
+      "driver_number": 3,
+      "code": "VER",
+      "full_name": "Max VERSTAPPEN",
+      "team": "Red Bull Racing",
+      "team_colour": "#4781D7",
+      "championship_pts": 304,
+      "quali": {
+        "q1_s": 82.833,
+        "q2_s": 82.435,
+        "q3_s": 82.332,
+        "gap_to_pole_s": 0.637,
+        "best_s1": 30.371,
+        "best_s2": 27.558,
+        "best_s3": 24.271,
+        "ideal_lap_s": 82.2,
+        "max_speed_kmh": 319
+      },
+      "practice": {
+        "fp1_pos": 6,
+        "fp1_best_s": 84.133,
+        "fp2_pos": 5,
+        "fp2_best_s": 83.576,
+        "fp3_pos": 3,
+        "fp3_best_s": 82.91,
+        "fp3_best_s1": 30.579,
+        "fp3_best_s2": 27.704,
+        "fp3_best_s3": 24.627,
+        "fp2_long_run_compound": "MEDIUM",
+        "fp2_long_run_laps": [
+          88.404,
+          87.927,
+          88.648,
+          88.405,
+          88.818,
+          89.54,
+          89.115,
+          89.726,
+          88.882,
+          89.467,
+          89.383,
+          89.106,
+          88.91
+        ],
+        "fp2_long_run_median_s": 88.91,
+        "fp2_long_run_deg_slope_s_per_lap": 0.0845
+      },
+      "tyre_usage_before_race": {
+        "HARD": 0,
+        "MEDIUM": 42,
+        "SOFT": 41
+      },
+      "fresh_hard_sets_remaining": 2,
+      "season_2026": {
+        "races": 21,
+        "wins": 4,
+        "podiums": 13,
+        "avg_finish": 3.83,
+        "dnfs": 4,
+        "dnf_rate": 0.1905,
+        "season_points_gp": 284.0,
+        "last5_wins": 2,
+        "last5_podiums": 3,
+        "last5_avg_finish": 1.33,
+        "season_rel_pace_s": -1.13,
+        "season_pace_std_s": 1.56
+      }
+    }
+  ],
+  "simulation": {
+    "meta": {
+      "n_sims": 20000,
+      "seed": 20261129,
+      "total_laps": 57,
+      "max_stint_cap": 27,
+      "sc_prob": 0.72,
+      "vsc_prob": 0.22,
+      "sc_races_simulated": 14444,
+      "clean_races_simulated": 5556,
+      "median_win_margin_s": 5.91,
+      "mean_win_margin_s": 9.2
+    },
+    "predicted_winner": "ANT",
+    "predictions": [
+      {
+        "code": "ANT",
+        "full_name": "Kimi ANTONELLI",
+        "team": "Mercedes",
+        "team_colour": "#00D7B6",
+        "grid_pos": 2,
+        "quali_s": 81.823,
+        "fp3_s": 82.4,
+        "fp2_lr_s": 88.445,
+        "base_race_pace_s": 83.282,
+        "win_prob_pct": 47.24,
+        "win_prob_se_pct": 0.35,
+        "podium_prob_pct": 86.4,
+        "dnf_prob_pct": 4.53,
+        "expected_finish_pos": 2.05,
+        "expected_race_time_min": 84.05,
+        "win_prob_sc_race_pct": 47.21,
+        "win_prob_clean_race_pct": 47.32,
+        "position_distribution_pct": [
+          47.24,
+          27.02,
+          12.14,
+          5.72,
+          3.06,
+          4.82
+        ],
+        "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
+      },
+      {
+        "code": "RUS",
+        "full_name": "George RUSSELL",
+        "team": "Mercedes",
+        "team_colour": "#00D7B6",
+        "grid_pos": 1,
+        "quali_s": 81.695,
+        "fp3_s": 82.649,
+        "fp2_lr_s": 88.728,
+        "base_race_pace_s": 83.41,
+        "win_prob_pct": 35.82,
+        "win_prob_se_pct": 0.34,
+        "podium_prob_pct": 80.25,
+        "dnf_prob_pct": 6.9,
+        "expected_finish_pos": 2.38,
+        "expected_race_time_min": 84.11,
+        "win_prob_sc_race_pct": 34.11,
+        "win_prob_clean_race_pct": 40.26,
+        "position_distribution_pct": [
+          35.82,
+          29.96,
+          14.47,
+          7.65,
+          4.51,
+          7.59
+        ],
+        "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
+      },
+      {
+        "code": "NOR",
+        "full_name": "Lando NORRIS",
+        "team": "McLaren",
+        "team_colour": "#F47600",
+        "grid_pos": 3,
+        "quali_s": 82.175,
+        "fp3_s": 83.268,
+        "fp2_lr_s": 89.253,
+        "base_race_pace_s": 83.704,
+        "win_prob_pct": 6.4,
+        "win_prob_se_pct": 0.17,
+        "podium_prob_pct": 44.18,
+        "dnf_prob_pct": 6.82,
+        "expected_finish_pos": 3.8,
+        "expected_race_time_min": 84.3,
+        "win_prob_sc_race_pct": 6.49,
+        "win_prob_clean_race_pct": 6.14,
+        "position_distribution_pct": [
+          6.4,
+          15.03,
+          22.76,
+          20.87,
+          18.09,
+          16.86
+        ],
+        "primary_strategy": "MEDIUM->HARD->MEDIUM @ L17,40"
+      },
+      {
+        "code": "VER",
+        "full_name": "Max VERSTAPPEN",
+        "team": "Red Bull Racing",
+        "team_colour": "#4781D7",
+        "grid_pos": 6,
+        "quali_s": 82.332,
+        "fp3_s": 82.91,
+        "fp2_lr_s": 88.91,
+        "base_race_pace_s": 83.615,
+        "win_prob_pct": 5.58,
+        "win_prob_se_pct": 0.16,
+        "podium_prob_pct": 38.96,
+        "dnf_prob_pct": 6.88,
+        "expected_finish_pos": 3.92,
+        "expected_race_time_min": 84.29,
+        "win_prob_sc_race_pct": 6.45,
+        "win_prob_clean_race_pct": 3.31,
+        "position_distribution_pct": [
+          5.58,
+          13.0,
+          20.4,
+          22.95,
+          20.63,
+          17.45
+        ],
+        "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
+      },
+      {
+        "code": "HAD",
+        "full_name": "Isack HADJAR",
+        "team": "Red Bull Racing",
+        "team_colour": "#4781D7",
+        "grid_pos": 5,
+        "quali_s": 82.291,
+        "fp3_s": 83.087,
+        "fp2_lr_s": 89.186,
+        "base_race_pace_s": 83.777,
+        "win_prob_pct": 2.66,
+        "win_prob_se_pct": 0.11,
+        "podium_prob_pct": 26.64,
+        "dnf_prob_pct": 6.61,
+        "expected_finish_pos": 4.35,
+        "expected_race_time_min": 84.35,
+        "win_prob_sc_race_pct": 3.12,
+        "win_prob_clean_race_pct": 1.48,
+        "position_distribution_pct": [
+          2.66,
+          7.98,
+          16.0,
+          22.58,
+          26.73,
+          24.05
+        ],
+        "primary_strategy": "MEDIUM->HARD->HARD @ L17,37"
+      },
+      {
+        "code": "PIA",
+        "full_name": "Oscar PIASTRI",
+        "team": "McLaren",
+        "team_colour": "#F47600",
+        "grid_pos": 4,
+        "quali_s": 82.245,
+        "fp3_s": 83.289,
+        "fp2_lr_s": 89.526,
+        "base_race_pace_s": 83.828,
+        "win_prob_pct": 2.31,
+        "win_prob_se_pct": 0.11,
+        "podium_prob_pct": 23.55,
+        "dnf_prob_pct": 4.92,
+        "expected_finish_pos": 4.5,
+        "expected_race_time_min": 84.4,
+        "win_prob_sc_race_pct": 2.62,
+        "win_prob_clean_race_pct": 1.49,
+        "position_distribution_pct": [
+          2.31,
+          7.02,
+          14.23,
+          20.23,
+          26.98,
+          29.24
+        ],
+        "primary_strategy": "MEDIUM->HARD->MEDIUM @ L17,40"
+      }
+    ],
+    "strategy_win_share_pct": {
+      "M->H->H": 33.23,
+      "H->M->H": 29.44,
+      "H->H->M": 28.62,
+      "M->M->H": 3.77,
+      "M->H->M": 2.83,
+      "H->M->M": 2.1
+    },
+    "convergence": [
+      {
+        "n_sims": 500,
+        "win_probs": {
+          "RUS": 33.6,
+          "ANT": 47.0,
+          "NOR": 8.8,
+          "PIA": 2.8,
+          "HAD": 2.8,
+          "VER": 5.0
+        }
+      },
+      {
+        "n_sims": 1000,
+        "win_probs": {
+          "RUS": 33.3,
+          "ANT": 48.1,
+          "NOR": 8.0,
+          "PIA": 2.9,
+          "HAD": 2.7,
+          "VER": 5.0
+        }
+      },
+      {
+        "n_sims": 2500,
+        "win_probs": {
+          "RUS": 35.16,
+          "ANT": 47.04,
+          "NOR": 7.24,
+          "PIA": 2.24,
+          "HAD": 2.68,
+          "VER": 5.64
+        }
+      },
+      {
+        "n_sims": 5000,
+        "win_probs": {
+          "RUS": 34.7,
+          "ANT": 48.28,
+          "NOR": 6.6,
+          "PIA": 2.2,
+          "HAD": 2.62,
+          "VER": 5.6
+        }
+      },
+      {
+        "n_sims": 10000,
+        "win_probs": {
+          "RUS": 35.39,
+          "ANT": 47.65,
+          "NOR": 6.34,
+          "PIA": 2.24,
+          "HAD": 2.72,
+          "VER": 5.66
+        }
+      },
+      {
+        "n_sims": 15000,
+        "win_probs": {
+          "RUS": 35.64,
+          "ANT": 47.44,
+          "NOR": 6.49,
+          "PIA": 2.35,
+          "HAD": 2.67,
+          "VER": 5.4
+        }
+      },
+      {
+        "n_sims": 20000,
+        "win_probs": {
+          "RUS": 35.82,
+          "ANT": 47.24,
+          "NOR": 6.4,
+          "PIA": 2.31,
+          "HAD": 2.66,
+          "VER": 5.58
+        }
+      }
+    ],
+    "sample_races": [
+      {
+        "sim_id": 1,
+        "safety_car": true,
+        "winner": "ANT",
+        "order": [
+          {
+            "pos": 1,
+            "code": "ANT",
+            "gap_s": 0.0,
+            "strategy": "H->M->H @L17,38"
+          },
+          {
+            "pos": 2,
+            "code": "RUS",
+            "gap_s": 13.42,
+            "strategy": "H->M->H @L17,38"
+          },
+          {
+            "pos": 3,
+            "code": "VER",
+            "gap_s": 23.6,
+            "strategy": "M->H->H @L16,35"
+          },
+          {
+            "pos": 4,
+            "code": "NOR",
+            "gap_s": 27.64,
+            "strategy": "H->M->M @L21,40"
+          },
+          {
+            "pos": 5,
+            "code": "PIA",
+            "gap_s": 38.23,
+            "strategy": "H->M->M @L20,37"
+          },
+          {
+            "pos": 6,
+            "code": "HAD",
+            "gap_s": 38.98,
+            "strategy": "H->H->M @L17,40"
+          }
+        ]
+      },
+      {
+        "sim_id": 2,
+        "safety_car": true,
+        "winner": "ANT",
+        "order": [
+          {
+            "pos": 1,
+            "code": "ANT",
+            "gap_s": 0.0,
+            "strategy": "H->H->M @L17,37"
+          },
+          {
+            "pos": 2,
+            "code": "NOR",
+            "gap_s": 9.57,
+            "strategy": "H->M->M @L23,37"
+          },
+          {
+            "pos": 3,
+            "code": "RUS",
+            "gap_s": 14.76,
+            "strategy": "H->M->H @L20,35"
+          },
+          {
+            "pos": 4,
+            "code": "PIA",
+            "gap_s": 21.57,
+            "strategy": "M->H->M @L16,42"
+          },
+          {
+            "pos": 5,
+            "code": "VER",
+            "gap_s": 22.45,
+            "strategy": "M->H->H @L19,35"
+          },
+          {
+            "pos": 6,
+            "code": "HAD",
+            "gap_s": "DNF",
+            "strategy": "M->H->H @L15,35"
+          }
+        ]
+      },
+      {
+        "sim_id": 3,
+        "safety_car": true,
+        "winner": "ANT",
+        "order": [
+          {
+            "pos": 1,
+            "code": "ANT",
+            "gap_s": 0.0,
+            "strategy": "M->H->H @L19,37"
+          },
+          {
+            "pos": 2,
+            "code": "RUS",
+            "gap_s": 16.07,
+            "strategy": "H->H->M @L18,41"
+          },
+          {
+            "pos": 3,
+            "code": "NOR",
+            "gap_s": 21.21,
+            "strategy": "M->H->M @L19,40"
+          },
+          {
+            "pos": 4,
+            "code": "VER",
+            "gap_s": 29.88,
+            "strategy": "M->H->H @L16,38"
+          },
+          {
+            "pos": 5,
+            "code": "PIA",
+            "gap_s": 54.7,
+            "strategy": "H->M->M @L19,38"
+          },
+          {
+            "pos": 6,
+            "code": "HAD",
+            "gap_s": 62.81,
+            "strategy": "M->H->H @L15,38"
+          }
+        ]
+      },
+      {
+        "sim_id": 4,
+        "safety_car": false,
+        "winner": "RUS",
+        "order": [
+          {
+            "pos": 1,
+            "code": "RUS",
+            "gap_s": 0.0,
+            "strategy": "M->H->H @L15,38"
+          },
+          {
+            "pos": 2,
+            "code": "ANT",
+            "gap_s": 14.16,
+            "strategy": "M->H->H @L18,38"
+          },
+          {
+            "pos": 3,
+            "code": "HAD",
+            "gap_s": 39.09,
+            "strategy": "H->M->H @L20,35"
+          },
+          {
+            "pos": 4,
+            "code": "PIA",
+            "gap_s": 40.68,
+            "strategy": "M->H->M @L17,39"
+          },
+          {
+            "pos": 5,
+            "code": "VER",
+            "gap_s": 41.79,
+            "strategy": "H->M->H @L17,39"
+          },
+          {
+            "pos": 6,
+            "code": "NOR",
+            "gap_s": 49.62,
+            "strategy": "M->M->H @L16,34"
+          }
+        ]
+      },
+      {
+        "sim_id": 5,
+        "safety_car": true,
+        "winner": "ANT",
+        "order": [
+          {
+            "pos": 1,
+            "code": "ANT",
+            "gap_s": 0.0,
+            "strategy": "H->H->M @L18,38"
+          },
+          {
+            "pos": 2,
+            "code": "RUS",
+            "gap_s": 3.8,
+            "strategy": "M->H->H @L16,37"
+          },
+          {
+            "pos": 3,
+            "code": "VER",
+            "gap_s": 5.82,
+            "strategy": "M->H->H @L16,36"
+          },
+          {
+            "pos": 4,
+            "code": "NOR",
+            "gap_s": 17.99,
+            "strategy": "M->M->H @L18,34"
+          },
+          {
+            "pos": 5,
+            "code": "HAD",
+            "gap_s": 20.02,
+            "strategy": "H->H->M @L17,41"
+          },
+          {
+            "pos": 6,
+            "code": "PIA",
+            "gap_s": 31.84,
+            "strategy": "H->M->M @L20,37"
+          }
+        ]
+      }
+    ]
+  }
+}

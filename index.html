@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Qatar GP — Top-6 Monte Carlo Race Winner Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #06080d;
+      --bg-1: #0d111a;
+      --card: rgba(18, 23, 34, 0.84);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text-main: #f5f7fa;
+      --text-muted: #98a2b3;
+      --accent: #00d7b6;
+      --accent-blue: #38bdf8;
+      --accent-red: #ff3b30;
+      --accent-amber: #ffd426;
+      --accent-green: #30d158;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(0, 215, 182, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(244, 118, 0, 0.10) 0%, transparent 38%),
+        var(--bg-0);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .f1-pill {
+      background: linear-gradient(135deg, #e10600, #ff453a);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      border-radius: 7px;
+      text-transform: uppercase;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .session-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sp-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.13);
+      color: #30d158;
+      border: 1px solid rgba(48, 209, 88, 0.30);
+    }
+    .sp-badge.info {
+      background: rgba(56, 189, 248, 0.12);
+      color: #64d2ff;
+      border-color: rgba(56, 189, 248, 0.30);
+    }
+
+    /* Hero Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+    .hero-winner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(0, 215, 182, 0.13), rgba(18, 23, 34, 0.92) 55%);
+      border-color: rgba(0, 215, 182, 0.32);
+    }
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .winner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .winner-name {
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .winner-meta {
+      margin-top: 6px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .winner-prob-box {
+      text-align: right;
+    }
+    .winner-prob {
+      font-family: var(--mono);
+      font-size: clamp(32px, 3.6vw, 46px);
+      font-weight: 700;
+      color: #00d7b6;
+      line-height: 1;
+    }
+    .winner-prob-sub {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+    @media (max-width: 640px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-mini {
+      background: rgba(8, 11, 18, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .kpi-mini-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .kpi-mini-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    /* Section Titles */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Controls / Segmented Tabs */
+    .seg-group {
+      display: inline-flex;
+      background: rgba(10, 14, 22, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    /* Top-6 Leaderboard Cards / Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tr.drv-row {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    tr.drv-row:hover, tr.drv-row.selected {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .drv-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-bar {
+      width: 4px;
+      height: 24px;
+      border-radius: 4px;
+    }
+    .drv-code {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .drv-team {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .mono { font-family: var(--mono); }
+    .prob-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 150px;
+    }
+    .prob-bar-bg {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Tyre Pills */
+    .tyre-seq {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .tyre-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 10px;
+    }
+    .t-H { background: #f2f2f7; color: #111; }
+    .t-M { background: #ffd426; color: #111; }
+    .t-S { background: #ff3b30; color: #fff; }
+
+    /* Grid layouts */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+    @media (max-width: 980px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Matrix Heatmap */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 90px repeat(6, 1fr);
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .mx-head {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px;
+    }
+    .mx-drv {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .mx-cell {
+      text-align: center;
+      padding: 9px 4px;
+      border-radius: 8px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Interactive Sandbox Sliders */
+    .slider-row {
+      margin-bottom: 14px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00d7b6, #0ea5e9);
+      color: #051014;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .svg-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .insight-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .insight-item {
+      background: rgba(10, 14, 22, 0.65);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .insight-item strong { color: #fff; }
+    .footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="f1-pill">F1 2026</span>
+        <div>
+          <div class="brand-title">Qatar Grand Prix — Top-6 Monte Carlo Winner Predictor</div>
+          <div class="brand-sub">Lusail International Circuit · 57 Laps · Mandatory 27-Lap Tyre Stint Limit · 20,000 Coupled Race Simulations</div>
+        </div>
+      </div>
+      <div class="session-pills">
+        <span class="sp-badge">FP1 ✓</span>
+        <span class="sp-badge">FP2 ✓</span>
+        <span class="sp-badge">FP3 ✓</span>
+        <span class="sp-badge">QUALI ✓</span>
+        <span class="sp-badge info" id="meta-sim-pill">20,000 SIMS</span>
+      </div>
+    </header>
+
+    <!-- Hero Row -->
+    <section class="hero-grid">
+      <div class="card hero-winner" id="hero-winner-card">
+        <div class="eyebrow">Monte Carlo Race Winner Prediction (Top 6 Qualifiers)</div>
+        <div class="winner-row">
+          <div>
+            <div class="winner-name" id="hero-name">Kimi Antonelli</div>
+            <div class="winner-meta" id="hero-meta">#12 Mercedes · Starts P2 · FP1/FP2/FP3 Sweep · 2026 World Champion</div>
+          </div>
+          <div class="winner-prob-box">
+            <div class="winner-prob" id="hero-prob">47.24%</div>
+            <div class="winner-prob-sub" id="hero-prob-sub">Win Prob (±0.35% SE) · 86.4% Podium</div>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">Pole Sitter (P1)</div>
+            <div class="kpi-mini-val" id="kpi-pole">RUS · 1:21.695</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">Fastest FP2 Long Run</div>
+            <div class="kpi-mini-val" id="kpi-lr">ANT · 88.445s</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">Median Win Margin</div>
+            <div class="kpi-mini-val" id="kpi-margin">6.84s</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">Lusail SC Prior</div>
+            <div class="kpi-mini-val" id="kpi-sc">72% SC · 22% VSC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:8px;">
+          <div>
+            <div class="section-title">Key Race-Day Telemetry Edges</div>
+            <div class="section-sub">Synthesized from OpenF1 FP1–FP3, Qualifying &amp; 2026 Season Data</div>
+          </div>
+        </div>
+        <ul class="insight-list">
+          <li class="insight-item"><strong>Mercedes Front-Row Lockout:</strong> Russell (1:21.695) &amp; Antonelli (1:21.823) hold an <strong>83.1%</strong> combined win probability; Antonelli swept FP1–FP3 and led FP2 Medium long runs (88.445s).</li>
+          <li class="insight-item"><strong>Tyre Cap &amp; Fresh Hards:</strong> Mercedes &amp; Red Bull saved <strong>2 fresh C1 Hard sets</strong> (0 laps in practice), whereas McLaren scrubbed 1 Hard set (NOR 12L, PIA 15L), steering them toward M→H→M.</li>
+          <li class="insight-item"><strong>Verstappen P6 Safety Car Path:</strong> Verstappen's win chance nearly <strong>doubles under Safety Cars</strong> (6.45% SC vs 3.31% Clean), backed by 2 wins in the last 5 GPs.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Main Top-6 Prediction Leaderboard -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Top-6 Qualifying Contenders — Win &amp; Podium Probabilities</div>
+          <div class="section-sub">Click any driver row to highlight telemetry below, or switch race condition filters</div>
+        </div>
+        <div class="seg-group" id="scenario-toggle">
+          <button class="seg-btn active" data-mode="all">All Races (20,000)</button>
+          <button class="seg-btn" data-mode="sc">Safety Car Races</button>
+          <button class="seg-btn" data-mode="clean">Clean Green-Flag</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pred Rank</th>
+              <th>Driver</th>
+              <th>Grid</th>
+              <th>Quali Q3</th>
+              <th>FP3 Best</th>
+              <th>FP2 Med LR</th>
+              <th>Win Probability</th>
+              <th>Podium %</th>
+              <th>Avg Finish</th>
+              <th>Optimal 2-Stop</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Row 2: P1-P6 Finish Matrix + Interactive Live Simulator -->
+    <section class="two-col">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Finish Position Probability Matrix (P1–P6)</div>
+            <div class="section-sub">Exact Monte Carlo probability (%) of finishing in each top-6 spot</div>
+          </div>
+        </div>
+        <div id="position-matrix" class="matrix-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Interactive Race-Day "What-If" Simulator</div>
+            <div class="section-sub">Adjust race conditions and re-run 2,000 coupled 57-lap races live in-browser</div>
+          </div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Safety Car Probability</span>
+            <strong class="mono" id="val-sc">72%</strong>
+          </div>
+          <input type="range" id="inp-sc" min="0" max="100" value="72" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Track Temperature (Deg Impact)</span>
+            <strong class="mono" id="val-temp">27.0°C</strong>
+          </div>
+          <input type="range" id="inp-temp" min="23" max="34" step="0.5" value="27" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Pole / Dirty-Air Track Position Strength</span>
+            <strong class="mono" id="val-dirty">1.0x</strong>
+          </div>
+          <input type="range" id="inp-dirty" min="0.5" max="1.6" step="0.1" value="1.0" />
+        </div>
+        <button class="btn-primary" id="btn-run-live">Run 2,000-Race Live Simulation</button>
+        <div id="live-sim-output" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- Row 3: FP2 Long Run Pace + Monte Carlo Convergence -->
+    <section class="two-col">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">FP2 Evening Medium Long-Run Telemetry</div>
+            <div class="section-sub">Actual consecutive laps on C2 Medium under Qatar floodlights (27.0°C track)</div>
+          </div>
+        </div>
+        <div class="svg-box" id="chart-longrun"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Monte Carlo Win-Rate Convergence (500 → 20,000 Sims)</div>
+            <div class="section-sub">Stabilization of Top-4 contenders' win probabilities as sample size grows</div>
+          </div>
+        </div>
+        <div class="svg-box" id="chart-convergence"></div>
+      </div>
+    </section>
+
+    <!-- Row 4: Qualifying Sectors & Speed Trap + Full 22-Driver Starting Grid -->
+    <section class="two-col">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Qualifying Sectors, Speed Trap &amp; Practice Tyre Mileage</div>
+            <div class="section-sub">Best Q1–Q3 sectors (S1/S2/S3), max speed trap, and pre-race compound laps</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>Best S1</th>
+                <th>Best S2</th>
+                <th>Best S3</th>
+                <th>Ideal Lap</th>
+                <th>Vmax</th>
+                <th>Used H/M/S</th>
+              </tr>
+            </thead>
+            <tbody id="sectors-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Full 22-Driver Official Starting Grid</div>
+            <div class="section-sub">Qatar GP Grid (incl. Câmara 3-place impeding drop &amp; Pérez carryover penalty)</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:330px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Grid</th>
+                <th>Driver</th>
+                <th>Team</th>
+                <th>Quali</th>
+                <th>FP3</th>
+              </tr>
+            </thead>
+            <tbody id="full-grid-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Data: OpenF1 API (FP1 11421, FP2 11422, FP3 11423, Qualifying 11424) + 2026 Season Telemetry</div>
+      <div>2026 Qatar GP Top-6 Monte Carlo Predictor · Standalone HTML/JS Telemetry App</div>
+    </footer>
+  </div>
+
+  <script src="data/simulation_data.js"></script>
+  <script>
+    const DATA = window.QATAR_SIM_DATA;
+    const SIM = DATA.simulation;
+    const TELEM = DATA.telemetry;
+    const FULL_GRID = DATA.full_grid || [];
+    let currentMode = "all";
+    let selectedDriver = SIM.predicted_winner;
+
+    function fmtTime(sec) {
+      if (sec == null) return "—";
+      const mins = Math.floor(sec / 60);
+      const rem = (sec - mins * 60).toFixed(3).padStart(6, "0");
+      return mins > 0 ? `${mins}:${rem}` : `${rem}s`;
+    }
+
+    function tyrePills(strategyStr) {
+      const parts = strategyStr.split(" @ ")[0].split("->");
+      const pitPart = strategyStr.split(" @ ")[1] || "";
+      const dots = parts.map(c => {
+        const ch = c.trim()[0];
+        return `<span class="tyre-dot t-${ch}" title="${c.trim()}">${ch}</span>`;
+      }).join(`<span style="color:#667085;">→</span>`);
+      return `<div class="tyre-seq">${dots} <span style="color:#98a2b3;margin-left:4px;">${pitPart}</span></div>`;
+    }
+
+    function renderHero() {
+      const top = SIM.predictions[0];
+      document.getElementById("hero-name").textContent = `${top.full_name} (${top.code})`;
+      document.getElementById("hero-meta").textContent =
+        `#${TELEM.find(d => d.code === top.code).driver_number} ${top.team} · Starts P${top.grid_pos} · Swept FP1/FP2/FP3 · 2026 World Champion`;
+      document.getElementById("hero-prob").textContent = `${top.win_prob_pct.toFixed(2)}%`;
+      document.getElementById("hero-prob-sub").textContent =
+        `Win Prob (±${top.win_prob_se_pct.toFixed(2)}% SE) · ${top.podium_prob_pct.toFixed(1)}% Podium`;
+      const pole = [...SIM.predictions].sort((a, b) => a.grid_pos - b.grid_pos)[0];
+      const lrBest = [...SIM.predictions].sort((a, b) => a.fp2_lr_s - b.fp2_lr_s)[0];
+      document.getElementById("kpi-pole").textContent = `${pole.code} · ${fmtTime(pole.quali_s)}`;
+      document.getElementById("kpi-lr").textContent = `${lrBest.code} · ${lrBest.fp2_lr_s.toFixed(3)}s`;
+      document.getElementById("kpi-margin").textContent = `${SIM.meta.median_win_margin_s.toFixed(2)}s`;
+      document.getElementById("kpi-sc").textContent = `${Math.round(SIM.meta.sc_prob * 100)}% SC · ${Math.round(SIM.meta.vsc_prob * 100)}% VSC`;
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById("leaderboard-body");
+      const getWin = p =>
+        currentMode === "sc" ? p.win_prob_sc_race_pct :
+        currentMode === "clean" ? p.win_prob_clean_race_pct : p.win_prob_pct;
+
+      const sorted = [...SIM.predictions].sort((a, b) => getWin(b) - getWin(a));
+      tbody.innerHTML = sorted.map((p, idx) => {
+        const w = getWin(p);
+        const selClass = p.code === selectedDriver ? "selected" : "";
+        return `
+          <tr class="drv-row ${selClass}" data-code="${p.code}">
+            <td class="mono" style="font-weight:700;">#${idx + 1}</td>
+            <td>
+              <div class="drv-tag">
+                <span class="team-bar" style="background:${p.team_colour};"></span>
+                <div>
+                  <div class="drv-code">${p.code}</div>
+                  <div class="drv-team">${p.team}</div>
+                </div>
+              </div>
+            </td>
+            <td class="mono">P${p.grid_pos}</td>
+            <td class="mono">${fmtTime(p.quali_s)}</td>
+            <td class="mono">${fmtTime(p.fp3_s)}</td>
+            <td class="mono">${p.fp2_lr_s.toFixed(3)}s</td>
+            <td>
+              <div class="prob-bar-wrap">
+                <div class="prob-bar-bg">
+                  <div class="prob-bar-fill" style="width:${Math.min(100, w * 1.65)}%; background:${p.team_colour};"></div>
+                </div>
+                <span class="mono" style="font-weight:700; min-width:54px; text-align:right;">${w.toFixed(2)}%</span>
+              </div>
+            </td>
+            <td class="mono">${p.podium_prob_pct.toFixed(1)}%</td>
+            <td class="mono">${p.expected_finish_pos.toFixed(2)}</td>
+            <td>${tyrePills(p.primary_strategy)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr.drv-row").forEach(row => {
+        row.addEventListener("click", () => {
+          selectedDriver = row.dataset.code;
+          renderLeaderboard();
+          renderLongRunChart();
+        });
+      });
+    }
+
+    function renderMatrix() {
+      const el = document.getElementById("position-matrix");
+      const headers = ["Driver", "P1", "P2", "P3", "P4", "P5", "P6"];
+      let html = headers.map(h => `<div class="mx-head">${h}</div>`).join("");
+      SIM.predictions.forEach(p => {
+        html += `<div class="mx-drv"><span style="width:8px;height:8px;border-radius:50%;background:${p.team_colour};display:inline-block;"></span>${p.code}</div>`;
+        p.position_distribution_pct.forEach(val => {
+          const alpha = Math.min(0.68, 0.05 + (val / 55.0) * 0.63);
+          const bg = `rgba(0, 215, 182, ${alpha.toFixed(3)})`;
+          html += `<div class="mx-cell" style="background:${bg}; color:${val > 25 ? '#fff' : '#cbd5e1'}">${val.toFixed(1)}%</div>`;
+        });
+      });
+      el.innerHTML = html;
+    }
+
+    function renderLongRunChart() {
+      const container = document.getElementById("chart-longrun");
+      const w = 610, h = 260, padL = 48, padR = 18, padT = 20, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const minY = 86.8, maxY = 91.8, maxX = 14;
+
+      const xScale = lap => padL + ((lap - 1) / (maxX - 1)) * plotW;
+      const yScale = sec => padT + ((maxY - Math.min(Math.max(sec, minY), maxY)) / (maxY - minY)) * plotH;
+
+      let gridLines = "";
+      for (let y = 87; y <= 91.5; y += 1.0) {
+        const py = yScale(y);
+        gridLines += `<line x1="${padL}" y1="${py}" x2="${w - padR}" y2="${py}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3"/>`;
+        gridLines += `<text x="${padL - 8}" y="${py + 4}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono" text-anchor="end">${y.toFixed(1)}s</text>`;
+      }
+      for (let x = 1; x <= maxX; x += 2) {
+        const px = xScale(x);
+        gridLines += `<text x="${px}" y="${h - 10}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono" text-anchor="middle">L${x}</text>`;
+      }
+
+      const dashMap = { RUS: "5,3", PIA: "4,3", HAD: "4,3" };
+      let paths = "";
+      let legend = "";
+      TELEM.forEach((d, idx) => {
+        const laps = d.practice.fp2_long_run_laps || [];
+        const pts = laps.map((val, i) => `${xScale(i + 1).toFixed(1)},${yScale(val).toFixed(1)}`).join(" ");
+        const isSel = d.code === selectedDriver;
+        const opacity = isSel ? 1.0 : 0.55;
+        const sw = isSel ? 3.0 : 1.7;
+        const dash = dashMap[d.code] ? `stroke-dasharray="${dashMap[d.code]}"` : "";
+        paths += `<polyline fill="none" stroke="${d.team_colour}" stroke-width="${sw}" stroke-opacity="${opacity}" ${dash} points="${pts}"/>`;
+        if (isSel) {
+          laps.forEach((val, i) => {
+            paths += `<circle cx="${xScale(i + 1).toFixed(1)}" cy="${yScale(val).toFixed(1)}" r="3" fill="${d.team_colour}"/>`;
+          });
+        }
+        const lx = padL + idx * 92;
+        legend += `<rect x="${lx}" y="4" width="10" height="3" fill="${d.team_colour}"/><text x="${lx + 14}" y="9" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">${d.code}</text>`;
+      });
+
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${legend}${gridLines}${paths}</svg>`;
+    }
+
+    function renderConvergenceChart() {
+      const container = document.getElementById("chart-convergence");
+      const conv = SIM.convergence || [];
+      const w = 610, h = 260, padL = 46, padR = 20, padT = 24, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const top4 = SIM.predictions.slice(0, 4);
+
+      const xScale = i => padL + (i / Math.max(conv.length - 1, 1)) * plotW;
+      const yScale = pct => padT + ((60 - Math.min(pct, 60)) / 60) * plotH;
+
+      let grid = "";
+      for (let p = 0; p <= 60; p += 15) {
+        const py = yScale(p);
+        grid += `<line x1="${padL}" y1="${py}" x2="${w - padR}" y2="${py}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3"/>`;
+        grid += `<text x="${padL - 8}" y="${py + 4}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono" text-anchor="end">${p}%</text>`;
+      }
+      conv.forEach((c, i) => {
+        const px = xScale(i);
+        grid += `<text x="${px}" y="${h - 10}" fill="#98a2b3" font-size="10" font-family="JetBrains Mono" text-anchor="middle">${(c.n_sims / 1000).toFixed(1)}k</text>`;
+      });
+
+      let paths = "";
+      let legend = "";
+      top4.forEach((d, idx) => {
+        const pts = conv.map((c, i) => `${xScale(i).toFixed(1)},${yScale(c.win_probs[d.code] || 0).toFixed(1)}`).join(" ");
+        const dash = d.code === "RUS" ? `stroke-dasharray="5,3"` : "";
+        paths += `<polyline fill="none" stroke="${d.team_colour}" stroke-width="2.5" ${dash} points="${pts}"/>`;
+        conv.forEach((c, i) => {
+          paths += `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(c.win_probs[d.code] || 0).toFixed(1)}" r="3" fill="${d.team_colour}"/>`;
+        });
+        const lx = padL + idx * 120;
+        legend += `<rect x="${lx}" y="4" width="12" height="3" fill="${d.team_colour}"/><text x="${lx + 16}" y="9" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">${d.code} (${d.win_prob_pct.toFixed(1)}%)</text>`;
+      });
+
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${legend}${grid}${paths}</svg>`;
+    }
+
+    function renderSectorsAndGrid() {
+      document.getElementById("sectors-body").innerHTML = TELEM.map(d => {
+        const q = d.quali;
+        const u = d.tyre_usage_before_race;
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;"><span style="color:${d.team_colour};">●</span> ${d.code}</td>
+            <td class="mono">${q.best_s1.toFixed(3)}</td>
+            <td class="mono">${q.best_s2.toFixed(3)}</td>
+            <td class="mono">${q.best_s3.toFixed(3)}</td>
+            <td class="mono">${fmtTime(q.ideal_lap_s)}</td>
+            <td class="mono">${q.max_speed_kmh} km/h</td>
+            <td class="mono">${u.HARD} / ${u.MEDIUM} / ${u.SOFT}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("full-grid-body").innerHTML = FULL_GRID.map(g => `
+        <tr style="${g.grid_pos <= 6 ? 'background:rgba(0,215,182,0.06);' : ''}">
+          <td class="mono" style="font-weight:700;">P${g.grid_pos}</td>
+          <td class="mono"><span style="color:${g.team_colour};">●</span> ${g.code}</td>
+          <td>${g.team}</td>
+          <td class="mono">${fmtTime(g.quali_best_s)}</td>
+          <td class="mono">${fmtTime(g.fp3_best_s)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Fast In-Browser Coupled 2,000-Race Live Monte Carlo Simulator
+    function gaussRand() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function runLiveBrowserSim() {
+      const scProb = Number(document.getElementById("inp-sc").value) / 100.0;
+      const trackTemp = Number(document.getElementById("inp-temp").value);
+      const dirtyMult = Number(document.getElementById("inp-dirty").value);
+      const tempFactor = Math.min(1.30, Math.max(0.86, 1.0 + 0.012 * (trackTemp - 28.0)));
+      const nSims = 2000;
+      const nDrv = SIM.predictions.length;
+      const ordered = [...SIM.predictions].sort((a, b) => a.grid_pos - b.grid_pos);
+      const wins = new Array(nDrv).fill(0);
+
+      for (let s = 0; s < nSims; s++) {
+        const hasSC = Math.random() < scProb;
+        const scLap = hasSC ? Math.floor(3 + Math.random() * 46) : -1;
+        const times = ordered.map((d, idx) => (d.grid_pos - 1) * 0.34 * dirtyMult + gaussRand() * 0.42);
+        const jitter = ordered.map(() => gaussRand() * 0.25);
+
+        for (let lap = 1; lap <= 57; lap++) {
+          const isSC = hasSC && lap >= scLap && lap < scLap + 4;
+          const fuel = 0.055 * (57 - lap);
+          // Rank current order
+          const rankOrder = ordered.map((_, i) => i).sort((a, b) => times[a] - times[b]);
+          for (let r = 0; r < rankOrder.length; r++) {
+            const i = rankOrder[r];
+            const d = ordered[i];
+            const age = (lap % 19);
+            const deg = tempFactor * 0.068 * age;
+            let lapT = d.base_race_pace_s + jitter[i] + deg + fuel + gaussRand() * 0.25;
+            if (isSC) {
+              lapT *= 1.38;
+            } else if (r > 0) {
+              const ahead = rankOrder[r - 1];
+              const gap = times[i] - times[ahead];
+              if (gap < 1.35 * dirtyMult) {
+                lapT += 0.28 * dirtyMult;
+              }
+            }
+            if (lap === 18 || lap === 38) {
+              lapT += isSC ? 13.0 : 27.0;
+            }
+            times[i] += lapT;
+          }
+          if (isSC) {
+            const scRank = ordered.map((_, i) => i).sort((a, b) => times[a] - times[b]);
+            const leadT = times[scRank[0]];
+            scRank.forEach((idx, r) => {
+              const target = leadT + r * 0.65;
+              if (times[idx] > target) times[idx] = 0.35 * times[idx] + 0.65 * target;
+            });
+          }
+        }
+        let bestI = 0;
+        for (let i = 1; i < nDrv; i++) if (times[i] < times[bestI]) bestI = i;
+        wins[bestI]++;
+      }
+
+      const res = ordered.map((d, i) => ({
+        code: d.code,
+        color: d.team_colour,
+        pct: (100 * wins[i]) / nSims,
+      })).sort((a, b) => b.pct - a.pct);
+
+      document.getElementById("live-sim-output").innerHTML = res.map(r => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
+          <span class="mono" style="width:36px;font-weight:700;">${r.code}</span>
+          <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${Math.min(100, r.pct * 1.65)}%;background:${r.color};"></div></div>
+          <span class="mono" style="width:52px;text-align:right;font-weight:700;">${r.pct.toFixed(1)}%</span>
+        </div>
+      `).join("");
+    }
+
+    // Event Bindings
+    document.querySelectorAll("#scenario-toggle .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scenario-toggle .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        renderLeaderboard();
+      });
+    });
+
+    ["inp-sc", "inp-temp", "inp-dirty"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        document.getElementById("val-sc").textContent = `${document.getElementById("inp-sc").value}%`;
+        document.getElementById("val-temp").textContent = `${Number(document.getElementById("inp-temp").value).toFixed(1)}°C`;
+        document.getElementById("val-dirty").textContent = `${Number(document.getElementById("inp-dirty").value).toFixed(1)}x`;
+      });
+    });
+    document.getElementById("btn-run-live").addEventListener("click", runLiveBrowserSim);
+
+    // Init Render
+    renderHero();
+    renderLeaderboard();
+    renderMatrix();
+    renderLongRunChart();
+    renderConvergenceChart();
+    renderSectorsAndGrid();
+    runLiveBrowserSim();
+  </script>
+</body>
+</html>

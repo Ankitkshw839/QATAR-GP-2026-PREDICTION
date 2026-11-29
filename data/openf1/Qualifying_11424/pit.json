@@ -1,0 +1,922 @@
+[
+  {
+    "date": "2026-11-28T18:00:07.289000+00:00",
+    "session_key": 11424,
+    "driver_number": 77,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:14.761000+00:00",
+    "session_key": 11424,
+    "driver_number": 18,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:21.270000+00:00",
+    "session_key": 11424,
+    "driver_number": 11,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:30.505000+00:00",
+    "session_key": 11424,
+    "driver_number": 14,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:34.889000+00:00",
+    "session_key": 11424,
+    "driver_number": 55,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:40.178000+00:00",
+    "session_key": 11424,
+    "driver_number": 23,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:52.922000+00:00",
+    "session_key": 11424,
+    "driver_number": 51,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:00:59.487000+00:00",
+    "session_key": 11424,
+    "driver_number": 16,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:01:05.004000+00:00",
+    "session_key": 11424,
+    "driver_number": 44,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:02:58.929000+00:00",
+    "session_key": 11424,
+    "driver_number": 3,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:03:07.156000+00:00",
+    "session_key": 11424,
+    "driver_number": 6,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:04:42.938000+00:00",
+    "session_key": 11424,
+    "driver_number": 12,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:04:46.592000+00:00",
+    "session_key": 11424,
+    "driver_number": 1,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:04:50.218000+00:00",
+    "session_key": 11424,
+    "driver_number": 63,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:04:54.670000+00:00",
+    "session_key": 11424,
+    "driver_number": 81,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:05:37.251000+00:00",
+    "session_key": 11424,
+    "driver_number": 41,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:05:42.191000+00:00",
+    "session_key": 11424,
+    "driver_number": 30,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:05:48.092000+00:00",
+    "session_key": 11424,
+    "driver_number": 10,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:05:53.623000+00:00",
+    "session_key": 11424,
+    "driver_number": 43,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:06:01.232000+00:00",
+    "session_key": 11424,
+    "driver_number": 5,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:06:12.104000+00:00",
+    "session_key": 11424,
+    "driver_number": 27,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:06:16.372000+00:00",
+    "session_key": 11424,
+    "driver_number": 87,
+    "lap_number": 1,
+    "pit_duration": null,
+    "lane_duration": null,
+    "stop_duration": null,
+    "meeting_key": 1301
+  },
+  {
+    "date": "2026-11-28T18:06:50.031000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 51,
+    "pit_duration": 62.1,
+    "lane_duration": 62.1,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:04.530000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 77,
+    "pit_duration": 135.3,
+    "lane_duration": 135.3,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:08.525000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 11,
+    "pit_duration": 123.1,
+    "lane_duration": 123.1,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:14.910000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 18,
+    "pit_duration": 139.9,
+    "lane_duration": 139.9,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:23.259000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 14,
+    "pit_duration": 122.3,
+    "lane_duration": 122.3,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:27.575000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 55,
+    "pit_duration": 118.3,
+    "lane_duration": 118.3,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:37.257000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 23,
+    "pit_duration": 120.3,
+    "lane_duration": 120.3,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:07:51.148000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 16,
+    "pit_duration": 117.6,
+    "lane_duration": 117.6,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:08:01.307000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 44,
+    "pit_duration": 115.3,
+    "lane_duration": 115.3,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:13:27.723000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 81,
+    "pit_duration": 203.7,
+    "lane_duration": 203.7,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:14:12.926000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 77,
+    "pit_duration": 146.4,
+    "lane_duration": 146.4,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:14:18.113000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 1,
+    "pit_duration": 272.6,
+    "lane_duration": 272.6,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:14:23.960000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 11,
+    "pit_duration": 151.7,
+    "lane_duration": 151.7,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:14:31.765000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 27,
+    "pit_duration": 209.4,
+    "lane_duration": 209.4,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:14:36.370000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 10,
+    "pit_duration": 225.6,
+    "lane_duration": 225.6,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:14:40.147000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 43,
+    "pit_duration": 220.7,
+    "lane_duration": 220.7,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:14:46.576000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 87,
+    "pit_duration": 213.0,
+    "lane_duration": 213.0,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:14:50.585000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 18,
+    "pit_duration": 168.1,
+    "lane_duration": 168.1,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:14:54.773000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 51,
+    "pit_duration": 198.0,
+    "lane_duration": 198.0,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:15:00.878000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 41,
+    "pit_duration": 269.6,
+    "lane_duration": 269.6,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:15:08.909000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 30,
+    "pit_duration": 270.0,
+    "lane_duration": 270.0,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:15:21.097000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 14,
+    "pit_duration": 185.2,
+    "lane_duration": 185.2,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:15:27.425000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 55,
+    "pit_duration": 174.2,
+    "lane_duration": 174.2,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:15:31.988000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 5,
+    "pit_duration": 270.0,
+    "lane_duration": 270.0,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:15:35.956000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 23,
+    "pit_duration": 180.1,
+    "lane_duration": 180.1,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:27:57.444000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 27,
+    "pit_duration": 513.8,
+    "lane_duration": 513.8,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:28:11.331000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 51,
+    "pit_duration": 502.9,
+    "lane_duration": 502.9,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:28:13.897000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 87,
+    "pit_duration": 514.0,
+    "lane_duration": 514.0,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:28:17.081000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 12,
+    "pit_duration": 1116.8,
+    "lane_duration": 1116.8,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:28:22.587000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 63,
+    "pit_duration": 1112.4,
+    "lane_duration": 1112.4,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:28:26.139000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 3,
+    "pit_duration": 1235.1,
+    "lane_duration": 1235.1,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:28:32.311000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 6,
+    "pit_duration": 1230.0,
+    "lane_duration": 1230.0,
+    "lap_number": 4
+  },
+  {
+    "date": "2026-11-28T18:28:35.947000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 41,
+    "pit_duration": 523.6,
+    "lane_duration": 523.6,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:28:41.981000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 16,
+    "pit_duration": 959.1,
+    "lane_duration": 959.1,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:28:54.671000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 44,
+    "pit_duration": 965.2,
+    "lane_duration": 965.2,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:29:05.696000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 30,
+    "pit_duration": 549.2,
+    "lane_duration": 549.2,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:29:12.907000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 81,
+    "pit_duration": 646.3,
+    "lane_duration": 646.3,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:29:19.166000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 10,
+    "pit_duration": 587.9,
+    "lane_duration": 587.9,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:29:25.611000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 43,
+    "pit_duration": 590.8,
+    "lane_duration": 590.8,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:29:38.920000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 1,
+    "pit_duration": 630.5,
+    "lane_duration": 630.5,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:29:45.298000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 5,
+    "pit_duration": 553.0,
+    "lane_duration": 553.0,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:36:35.463000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 12,
+    "pit_duration": 207.5,
+    "lane_duration": 207.5,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:36:37.588000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 27,
+    "pit_duration": 247.2,
+    "lane_duration": 247.2,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:36:43.900000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 10,
+    "pit_duration": 158.0,
+    "lane_duration": 158.0,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:36:48.353000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 43,
+    "pit_duration": 154.7,
+    "lane_duration": 154.7,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:36:53.269000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 51,
+    "pit_duration": 240.4,
+    "lane_duration": 240.4,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:36:58.078000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 87,
+    "pit_duration": 241.7,
+    "lane_duration": 241.7,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:37:03.864000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 41,
+    "pit_duration": 207.4,
+    "lane_duration": 207.4,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:37:10.235000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 30,
+    "pit_duration": 199.2,
+    "lane_duration": 199.2,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:37:15.610000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 16,
+    "pit_duration": 209.8,
+    "lane_duration": 209.8,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:37:21.954000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 44,
+    "pit_duration": 204.7,
+    "lane_duration": 204.7,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:37:23.094000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 5,
+    "pit_duration": 160.0,
+    "lane_duration": 160.0,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:49:12.417000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 3,
+    "pit_duration": 946.6,
+    "lane_duration": 946.6,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:49:18.256000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 6,
+    "pit_duration": 947.5,
+    "lane_duration": 947.5,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:49:22.956000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 16,
+    "pit_duration": 421.4,
+    "lane_duration": 421.4,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:49:28.162000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 44,
+    "pit_duration": 421.9,
+    "lane_duration": 421.9,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:49:33.022000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 81,
+    "pit_duration": 924.6,
+    "lane_duration": 924.6,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:49:48.309000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 1,
+    "pit_duration": 914.7,
+    "lane_duration": 914.7,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:50:00.156000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 12,
+    "pit_duration": 528.1,
+    "lane_duration": 528.1,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:50:06.190000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 63,
+    "pit_duration": 1009.7,
+    "lane_duration": 1009.7,
+    "lap_number": 7
+  },
+  {
+    "date": "2026-11-28T18:57:11.793000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 12,
+    "pit_duration": 156.1,
+    "lane_duration": 156.1,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:57:13.034000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 63,
+    "pit_duration": 143.1,
+    "lane_duration": 143.1,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:57:16.850000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 81,
+    "pit_duration": 176.4,
+    "lane_duration": 176.4,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:57:24.695000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 16,
+    "pit_duration": 198.3,
+    "lane_duration": 198.3,
+    "lap_number": 16
+  },
+  {
+    "date": "2026-11-28T18:57:32.702000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 1,
+    "pit_duration": 181.0,
+    "lane_duration": 181.0,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:57:38.893000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 3,
+    "pit_duration": 223.1,
+    "lane_duration": 223.1,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:57:48.525000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 6,
+    "pit_duration": 227.5,
+    "lane_duration": 227.5,
+    "lap_number": 10
+  },
+  {
+    "date": "2026-11-28T18:57:53.834000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 44,
+    "pit_duration": 221.2,
+    "lane_duration": 221.2,
+    "lap_number": 16
+  },
+  {
+    "date": "2026-11-28T18:58:00.244000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 41,
+    "pit_duration": 965.3,
+    "lane_duration": 965.3,
+    "lap_number": 13
+  },
+  {
+    "date": "2026-11-28T18:58:04.778000+00:00",
+    "session_key": 11424,
+    "stop_duration": null,
+    "meeting_key": 1301,
+    "driver_number": 30,
+    "pit_duration": 966.9,
+    "lane_duration": 966.9,
+    "lap_number": 13
+  }
+]
